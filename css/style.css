@@ -141,6 +141,8 @@
   .toolbar-more > summary::after { margin-left: 9px; color: var(--muted); content: "+"; }
   .toolbar-more[open] > summary::after { content: "−"; }
 
+  .toolbar-more-panel > :is(.option-fields, .option-variants, .option-actions) { display: contents; }
+
   .toolbar-more-panel {
       position: absolute;
       top: calc(100% + 6px);
@@ -155,6 +157,76 @@
       border: 1px solid var(--line-strong);
       background: var(--panel);
       box-shadow: 0 10px 28px var(--shadow);
+  }
+
+  /* Let an open group take a row of its own so it never covers the
+     board. Keep the original disclosure on browsers without the pseudo. */
+  @supports selector(details::details-content) {
+      .toolbar .toolbar-more[open] { display: contents; }
+      .toolbar-more[open] > summary {
+          margin-inline-start: auto;
+          color: var(--blue-dark);
+          border-color: var(--blue);
+          background: var(--surface-blue);
+      }
+      .toolbar-more[open]::details-content {
+          flex: 1 0 100%;
+          min-width: 0;
+      }
+      .toolbar .toolbar-more-panel {
+          position: static;
+          width: 100%;
+          margin: 0;
+          padding: .9rem 0 0;
+          gap: .7rem;
+          border: 0;
+          border-top: 1px solid var(--line);
+          background: none;
+          box-shadow: none;
+      }
+      .toolbar-more-panel > button:not(.danger) + button.danger { margin-inline-start: auto; }
+      .toolbar-more-panel > .group { margin-inline-end: 1rem; }
+      .toolbar-more-panel .variant-group {
+          display: grid;
+          flex: 1 0 100%;
+          grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+          gap: .5rem 1rem;
+          padding: .8rem 0;
+          border: 0;
+          border-block: 1px solid var(--line);
+      }
+      .toolbar-more-panel .chk { cursor: pointer; }
+      .toolbar-more-panel .chk:has(input:checked) { color: var(--blue-dark); font-weight: 700; }
+      .toolbar-more-panel .chk input { flex: none; margin: 0 .15rem 0 0; }
+      .toolbar-more-panel #sumsValues { max-width: 100%; }
+      /* Place the time limit, rule choices and actions side by side once
+         all three groups have room, keeping the original keyboard order. */
+      @media screen and (min-width: 1081px) {
+          .toolbar { container-type: inline-size; }
+          @container (min-width: 65rem) {
+              .toolbar .toolbar-more-panel:has(.option-variants) {
+                  display: grid;
+                  grid-template-columns: 13rem minmax(0, 1fr) auto;
+                  gap: 1.25rem;
+              }
+              .toolbar-more-panel > .option-fields { display: grid; gap: .55rem; }
+              .toolbar-more-panel > .option-variants {
+                  display: flex;
+                  align-items: center;
+                  gap: 1rem;
+                  padding-inline: 1.25rem;
+                  border-inline: 1px solid var(--line);
+              }
+              .toolbar-more-panel .variant-group {
+                  flex: 1;
+                  grid-template-columns: repeat(3, minmax(0, 1fr));
+                  padding: 0;
+                  border: 0;
+              }
+              .toolbar-more-panel .cave-small-variants { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+              .toolbar-more-panel > .option-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+          }
+      }
   }
 
   input[type=number] {
