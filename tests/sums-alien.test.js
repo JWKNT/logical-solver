@@ -5,10 +5,24 @@
 const E = require('../js/sums-engine.js');
 const S = require('../js/sums-stepper.js');
 const REF = require('./alien-puzzles.js');
+const assert = require('node:assert/strict');
+const { sumsProgressSnapshot } = require('./helpers/sums-progress.js');
 const ARGS = process.argv.slice(2);
 const RUN_SCENARIOS = !ARGS.includes('--battery');
 const RUN_BATTERY = !ARGS.includes('--scenarios');
 let fails = 0;
+
+// Count retained line layouts and shape implications alongside cell, letter
+// and base candidates. A repeated state still fails, even across several steps.
+function trackProgress(st) {
+  const seen = new Set([sumsProgressSnapshot(st)]);
+  return () => {
+    const next = sumsProgressSnapshot(st);
+    if (seen.has(next)) return false;
+    seen.add(next);
+    return true;
+  };
+}
 
 if (RUN_SCENARIOS) {
 {
@@ -65,6 +79,33 @@ if (RUN_SCENARIOS) {
   if (!ok) { console.log('FAIL: self-healing base floor (' + (mv && mv.text.slice(0, 120)) + ')'); fails++; }
   else console.log('ok: self-healing floor \u2014 a too-wide base range is re-floored by the 8 distinct letters, narrated');
 }
+{
+  // Seed 42, first random puzzle. Eliminating two column layouts leaves
+  // every candidate mask unchanged, but later deductions use the saved set.
+  const clues = { rows: [['1', '2'], ['11'], ['10'], ['6']], cols: [['1'], ['10'], ['12'], ['3', '4']] };
+  const st = S.makeSumsState(4, 4, 4);
+  st.alien = true;
+  const advanced = trackProgress(st);
+  const candidates = () => JSON.stringify([Array.from(st.cand), Array.from(st.letterCand), S.baseList(st)]);
+  let narrowed = false, continued = false, stopped = false;
+  for (let k = 0; k < 100; k++) {
+    const before = candidates();
+    const mv = S.takeSumsStep(st, clues);
+    if (!mv) { stopped = true; break; }
+    assert(!mv.contradiction, mv.text);
+    assert(advanced(), 'repeated alien state: ' + mv.text);
+    if (narrowed) continued = true;
+    if (!narrowed && st.lineShapeDomains['col:1']) {
+      assert.equal(mv.rule, 'Line pattern cases');
+      assert.equal(candidates(), before);
+      assert.deepEqual(st.lineShapeDomains['col:1'].slice().sort((a, b) => a - b), [2, 4, 6, 7]);
+      narrowed = true;
+    }
+  }
+  assert(narrowed && continued && stopped, 'alien ladder must progress past the layout deduction and stop');
+  assert(!advanced(), 'an unchanged state is still a no-op');
+  console.log('ok: alien line layouts count as progress and the ladder terminates');
+}
 }
 
 if (RUN_BATTERY) {
@@ -116,14 +157,13 @@ while (puzzles < 14 && Date.now() - t00 < 300000) {
   const st = S.makeSumsState(R, C, D);
   st.alien = true;
   let mv, k = 0;
-  const hashState = () => { let h = 2166136261 >>> 0; for (let i = 0; i < st.cand.length; i++) { h ^= st.cand[i]; h = Math.imul(h, 16777619) >>> 0; } for (let L = 0; L < 26; L++) { h ^= st.letterCand[L]; h = Math.imul(h, 16777619) >>> 0; } for (const b of (st.baseCand || [])) { h ^= b * 131; h = Math.imul(h, 16777619) >>> 0; } h ^= st.__baseNarrated ? 99 : 0; return h; };
-  let prevHash = hashState();
+  const advanced = trackProgress(st);
   while (k++ < 500 && (mv = S.takeSumsStep(st, clues))) {
     steps++;
-    if (!mv.contradiction) {
-      const h2 = hashState();
-      if (h2 === prevHash) { console.log('FAIL: no-op alien step [' + mv.rule + ']: ' + mv.text.slice(0, 140)); fails++; break; }
-      prevHash = h2;
+    if (!mv.contradiction && !advanced()) {
+      console.log('FAIL: repeated alien state [' + mv.rule + ']: ' + mv.text.slice(0, 140));
+      console.log('  REPRO:', JSON.stringify({ R, C, D, base, rows: clues.rows, cols: clues.cols }));
+      fails++; break;
     }
     if (mv.contradiction) { console.log('FAIL: contradiction on solvable alien:', mv.text.slice(0, 140)); console.log('  REPRO:', JSON.stringify({ R, C, D, base, rows: clues.rows, cols: clues.cols })); fails++; break; }
     let bad = false;
