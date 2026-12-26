@@ -32,3 +32,12 @@ test('each solver keeps a named grid and an independent explanation switch', () 
     assert.equal((html.match(/<input type="checkbox" checked> Show explanations/g) || []).length, 4);
   }
 });
+
+test('rule lookup is available offline and previous step stays in the main toolbar', () => {
+  assert.ok(read('dist/ubahn-solver.html').includes(read('js/rule-filter.js')));
+  const toolbars = read('index.html').split('<div class="toolbar">').slice(1);
+  assert.equal(toolbars.length, 4);
+  for (const toolbar of toolbars) {
+    assert.match(toolbar.split('<details class="toolbar-more">')[0], />Previous step<\/button>/);
+  }
+});

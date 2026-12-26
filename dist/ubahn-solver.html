@@ -978,14 +978,35 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       border-bottom: 1px solid var(--line-strong);
   }
 
+  .rule-filter {
+      flex: 1 0 100%;
+      min-width: 0;
+      min-height: var(--control-size);
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      padding: .35rem .65rem;
+      font: var(--text-ui)/1.45 var(--ui);
+  }
+  .no-rules { font: var(--text-ui)/1.5 var(--ui); color: var(--muted); }
   .strategies-bar label {
       font-size: var(--text-ui);
       cursor: pointer;
   }
 
   @media screen {
-      .strategies-bar:has(input:not(:checked)) + ol .sdesc,
-      .strategies-bar:has(input:not(:checked)) + ol li > br {
+      .strategies-bar {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          background: var(--paper);
+      }
+      /* Hide list numbers during lookup to preserve the original deduction order. */
+      .strategies ol.filtered, #sumsStrats.filtered { list-style: none; padding-left: 0; }
+      .strategies ol.filtered .variant-bar { margin-left: 0; }
+      #sumsStrats.filtered li::before { display: none; }
+      .strategies-bar:has(input[type=checkbox]:not(:checked)) + ol .sdesc,
+      .strategies-bar:has(input[type=checkbox]:not(:checked)) + ol li > br {
           display: none;
       }
   }
@@ -1369,7 +1390,8 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
   }
 
   .strategies-side .strategies { max-height: none; overflow: visible; }
-  .strategies-bar label, .theme-toggle {
+  .strategies li[hidden] { display: list-item !important; }
+  .strategies-bar label, .rule-filter, .no-rules, .theme-toggle {
     display: none !important;
   }
 }
@@ -1397,11 +1419,13 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     <div class="group"><label for="colsIn">Columns</label><input id="colsIn" type="number" min="2" max="16" value="6"></div>
     <button id="solveBtn" class="primary">Solve</button>
     <button id="stepBtn">Take step</button>
+    <button id="prevBtn" disabled>Previous step</button>
+    <button id="randomBtn">Random puzzle</button>
     <button id="cancelBtn">Cancel</button>
     <details class="toolbar-more"><summary>Options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="timeIn">Time limit (s)</label><input id="timeIn" type="number" min="1" max="600" value="10"></div>
-      <button id="candBtn">True candidates</button><button id="prevBtn">Previous step</button><button id="autoBtn">Full solve path</button>
-      <button id="randomBtn">Random puzzle</button><button id="stepResetBtn">Reset steps</button>
+      <button id="candBtn">True candidates</button><button id="autoBtn">Full solve path</button>
+      <button id="stepResetBtn">Reset steps</button>
       <button id="clearCluesBtn" class="danger">Clear clues</button><button id="resetBtn" class="danger">Reset board</button>
     </div></details>
   </div>
@@ -1416,7 +1440,7 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
           <svg id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
-    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues and select <b>Solve</b>, or try <b>Options → Random puzzle</b>.</div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues and select <b>Solve</b>, or start with a <b>Random puzzle</b>.</div>
     <div class="legend">
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#0F4DA8" stroke-width="7" stroke-linecap="round"/></svg></span>segment in <b>every</b> solution</span>
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#AEB6BF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></span>segment in <b>some</b> solutions</span>
@@ -1456,12 +1480,13 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     <button id="sumsBuild">Resize</button>
     <button id="sumsSolve" class="primary">Solve</button>
     <button id="sumsStep">Take step</button>
+    <button id="sumsPrev" disabled>Previous step</button>
     <details class="toolbar-more"><summary>Variants &amp; options</summary><div class="toolbar-more-panel">
       <label class="chk"><input type="checkbox" id="sumsCustomVals"> Custom values</label>
       <label id="sumsValuesWrap" hidden>Values <input type="text" id="sumsValues" placeholder="e.g. -2,1,3,3,4" size="15" title="Comma-separated integers; repeats set a per-line multiplicity; negatives and multi-digit values allowed."></label>
       <label>Time limit (s) <input type="number" id="sumsTime" value="10" min="1" max="120"></label>
       <span class="variant-group"><label class="chk"><input type="checkbox" id="sumsVNumConn"> Numbers connected</label><label class="chk"><input type="checkbox" id="sumsVBlankConn"> Shaded connected</label><label class="chk"><input type="checkbox" id="sumsVNo22Num"> No 2×2 numbers</label><label class="chk"><input type="checkbox" id="sumsVNo22Blank"> No 2×2 shaded</label><label class="chk"><input type="checkbox" id="sumsVAsc"> Ascending clues</label><label class="chk"><input type="checkbox" id="sumsVReach"> Numbers reach edge</label><label class="chk"><input type="checkbox" id="sumsVBlankReach"> Shaded reach edge</label><label class="chk"><input type="checkbox" id="sumsKD"> Knapp daneben</label><label class="chk"><input type="checkbox" id="sumsAlien"> Alien</label></span>
-      <button id="sumsCands">True candidates</button><button id="sumsPrev">Previous step</button><button id="sumsAuto">Full solve path</button><button id="sumsReset">Reset steps</button><button id="sumsClear" class="danger">Clear all</button>
+      <button id="sumsCands">True candidates</button><button id="sumsAuto">Full solve path</button><button id="sumsReset">Reset steps</button><button id="sumsClear" class="danger">Clear all</button>
     </div></details>
   </div>
   <div class="board-row">
@@ -1495,10 +1520,11 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     <button id="a38Build">Resize</button>
     <button id="a38Solve" class="primary">Solve</button>
     <button id="a38Step">Take step</button>
+    <button id="a38Prev" disabled>Previous step</button>
     <span class="a38-tools" role="group" aria-label="Cell input tool"><button data-tool="cell" class="active">Route</button><button data-tool="start"><b>1</b> Start</button><button data-tool="station"><i></i> Pass</button><button data-tool="clue"># Number</button></span>
     <details class="toolbar-more"><summary>Options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="a38Time">Time limit (s)</label><input id="a38Time" type="number" min="1" max="600" value="10"></div>
-      <button id="a38Cands">True candidates</button><button id="a38Prev">Previous step</button><button id="a38Auto">Full solve path</button><button id="a38Reset">Reset steps</button><button id="a38Clear" class="danger">Clear all</button>
+      <button id="a38Cands">True candidates</button><button id="a38Auto">Full solve path</button><button id="a38Reset">Reset steps</button><button id="a38Clear" class="danger">Clear all</button>
     </div></details>
  </div>
  <div class="board-row"><div class="board-col"><div class="board-wrap" tabindex="0" role="region" aria-label="A38 grid"><div id="a38Canvas"><div id="a38Grid" class="a38-grid"></div><svg id="a38Svg" aria-label="Directed A38 route"></svg></div></div><div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="A38 solver status" data-status-source="a38Status"></div><div class="status" id="a38Status">Select a tool and click a cell. The route starts at the disc and crosses gray cells. It skips numbered cells, which can hold several clues.</div>
@@ -1515,11 +1541,12 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     <button id="caveBuild">Resize</button>
     <button id="caveSolve" class="primary">Solve</button>
     <button id="caveStep">Take step</button>
+    <button id="cavePrev" disabled>Previous step</button>
     <details class="toolbar-more"><summary>Variants &amp; options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="caveTime">Time limit (s)</label><input id="caveTime" type="number" min="1" max="600" value="10"></div>
       <span class="variant-group cave-small-variants"><label class="chk"><input type="checkbox" id="caveNo22Black"> No 2×2 shaded</label><label class="chk"><input type="checkbox" id="caveNo22White"> No 2×2 unshaded</label></span>
       <label class="cave-twilight-toggle"><input type="checkbox" id="caveTwilight"><span>Twilight</span></label>
-      <button id="caveCands">True candidates</button><button id="cavePrev">Previous step</button><button id="caveAuto">Full solve path</button><button id="caveReset">Reset steps</button><button id="caveClear" class="danger">Clear all</button>
+      <button id="caveCands">True candidates</button><button id="caveAuto">Full solve path</button><button id="caveReset">Reset steps</button><button id="caveClear" class="danger">Clear all</button>
     </div></details>
   </div>
   <div class="board-row">
@@ -20331,6 +20358,58 @@ window.CAVE_STEP_WORKER_SOURCE="(function(f){if(typeof exports===\"object\"&&typ
   };
 
   updatePrev(); render(); buildStrategies();
+})();
+</script>
+<script>
+// Each workspace owns its list. Filter the rendered reference without
+// changing any solver state or removing nodes that the engine updates.
+(() => {
+  for (const panel of document.querySelectorAll('.strategies-side .strategies')) {
+    const list = panel.querySelector('ol');
+    const bar = panel.querySelector('.strategies-bar');
+    const find = document.createElement('input');
+    find.type = 'search';
+    find.className = 'rule-filter';
+    find.placeholder = 'Find a rule';
+    find.setAttribute('aria-label', 'Find a deduction rule');
+    find.setAttribute('aria-controls', list.id);
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    bar.append(find, status);
+
+    function filter() {
+      const query = find.value.trim().toLowerCase();
+      let group = null, matches = 0;
+      for (const item of list.children) {
+        if (item.classList.contains('variant-bar')) {
+          group = item;
+          item.hidden = Boolean(query);
+          continue;
+        }
+        const title = item.querySelector('b')?.textContent || '';
+        const explanation = item.querySelector('.sdesc')?.textContent || '';
+        const text = [group?.firstChild?.textContent, title, explanation].join(' ');
+        item.hidden = !text.toLowerCase().includes(query);
+        if (!item.hidden) {
+          matches++;
+          if (group) group.hidden = false;
+        }
+      }
+      list.classList.toggle('filtered', Boolean(query));
+      status.className = query && !matches ? 'no-rules' : 'sr-only';
+      status.textContent = !query ? '' : !matches ? 'No matching rules.' :
+        matches + (matches === 1 ? ' match' : ' matches');
+    }
+
+    find.addEventListener('input', () => {
+      filter();
+      panel.scrollTop = 0;
+    });
+    // Some solvers rebuild the reference on a step or a variant change.
+    new MutationObserver(() => {
+      if (find.value.trim()) filter();
+    }).observe(list, { childList: true });
+  }
 })();
 </script>
 <script>

@@ -477,14 +477,35 @@
       border-bottom: 1px solid var(--line-strong);
   }
 
+  .rule-filter {
+      flex: 1 0 100%;
+      min-width: 0;
+      min-height: var(--control-size);
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--ink);
+      padding: .35rem .65rem;
+      font: var(--text-ui)/1.45 var(--ui);
+  }
+  .no-rules { font: var(--text-ui)/1.5 var(--ui); color: var(--muted); }
   .strategies-bar label {
       font-size: var(--text-ui);
       cursor: pointer;
   }
 
   @media screen {
-      .strategies-bar:has(input:not(:checked)) + ol .sdesc,
-      .strategies-bar:has(input:not(:checked)) + ol li > br {
+      .strategies-bar {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          background: var(--paper);
+      }
+      /* Hide list numbers during lookup to preserve the original deduction order. */
+      .strategies ol.filtered, #sumsStrats.filtered { list-style: none; padding-left: 0; }
+      .strategies ol.filtered .variant-bar { margin-left: 0; }
+      #sumsStrats.filtered li::before { display: none; }
+      .strategies-bar:has(input[type=checkbox]:not(:checked)) + ol .sdesc,
+      .strategies-bar:has(input[type=checkbox]:not(:checked)) + ol li > br {
           display: none;
       }
   }
@@ -868,7 +889,8 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
   }
 
   .strategies-side .strategies { max-height: none; overflow: visible; }
-  .strategies-bar label, .theme-toggle {
+  .strategies li[hidden] { display: list-item !important; }
+  .strategies-bar label, .rule-filter, .no-rules, .theme-toggle {
     display: none !important;
   }
 }
