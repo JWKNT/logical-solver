@@ -590,9 +590,14 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: .65rem .85rem;
+      gap: .65rem;
       align-items: center;
       font-size: var(--text-ui, .875rem);
+  }
+
+  .toolbar > button.primary {
+      margin-inline-start: .5rem;
+      min-width: 5rem;
   }
 
   .toolbar label {
@@ -745,6 +750,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .corner-key {
+      overflow: clip;
       align-self: end;
       justify-self: end;
       display: grid;
@@ -767,6 +773,39 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 
   .corner-key span.blank {
       background: transparent;
+  }
+
+  /* Each diagonal shape identifies both a horizontal and a vertical
+     clue band. Draw the guides entirely in the empty corner cells. */
+  .corner-key span:not(.blank) { position: relative; }
+  .corner-key span:not(.blank)::before,
+  .corner-key span:not(.blank)::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      pointer-events: none;
+      opacity: var(--guide-opacity, .4);
+  }
+  .corner-key span:not(.blank)::before {
+      top: 50%;
+      left: calc(100% + 4px);
+      width: calc(4 * var(--band));
+      height: 1px;
+  }
+  .corner-key span:not(.blank)::after {
+      left: 50%;
+      top: calc(100% + 4px);
+      width: 1px;
+      height: calc(4 * var(--band));
+  }
+  .board-grid:has(.clue.s0:focus) .key-cross,
+  .board-grid:has(.clue.s1:focus) .key-branch,
+  .board-grid:has(.clue.s2:focus) .key-straight,
+  .board-grid:has(.clue.s3:focus) .key-turn,
+  .board-grid:has(.clue.s4:focus) .key-empty {
+      outline: 1px solid var(--ink);
+      outline-offset: 1px;
+      --guide-opacity: 1;
   }
 
   .key-cross {
@@ -861,7 +900,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .board-col .legend {
-      margin-top: 10px;
+      margin-top: .9rem;
   }
 
   .status {
@@ -917,6 +956,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
       line-height: 1.4;
+      gap: .55rem 1.25rem;
   }
   #app-ubahn .legend > span {
       padding-left: 2.65rem;
@@ -957,7 +997,15 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .strategies-side {
+      container-type: inline-size;
       min-width: 0;
+  }
+  @media screen and (min-width: 1081px) {
+      .strategies-side {
+          border-left: 1px solid var(--line);
+          margin-inline-start: -1rem;
+          padding-inline-start: 1rem;
+      }
   }
 
   .strategies-side .strategies {
@@ -970,7 +1018,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 
   .strategies-bar {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: .5rem;
       flex-wrap: wrap;
@@ -988,7 +1036,12 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       padding: .35rem .65rem;
       font: var(--text-ui)/1.45 var(--ui);
   }
-  .no-rules { font: var(--text-ui)/1.5 var(--ui); color: var(--muted); }
+  @container (min-width: 32rem) {
+      .strategies-bar { column-gap: 1rem; }
+      .strategies-bar label { margin-inline-start: auto; }
+      .strategies-bar .rule-filter { flex: 0 1 11rem; }
+  }
+  .no-rules { flex-basis: 100%; font: var(--text-ui)/1.5 var(--ui); color: var(--muted); }
   .strategies-bar label {
       font-size: var(--text-ui);
       cursor: pointer;
@@ -1022,21 +1075,25 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .strategies ol {
-      margin: 10px 0 2px;
+      margin: 1rem 0 2px;
       padding-left: 1.75rem;
       columns: 2 12rem;
       column-gap: 3.25rem;
   }
 
   .strategies li {
-      margin: 0 0 9px;
+      margin: 0 0 .9rem;
       font-size: var(--text-ui, .875rem);
       line-height: 1.55;
       break-inside: avoid;
       padding: 2px 4px;
   }
 
-  .strategies li::marker { color: var(--muted); }
+  .strategies li::marker {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: var(--text-ui);
+  }
 
   .strategies li b {
       font: 700 1rem/1.3 var(--display);
@@ -1051,6 +1108,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .strategies li .sdesc {
+      text-wrap: pretty;
       color: var(--muted-strong);
   }
 
@@ -1070,7 +1128,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 /* ---- tabs ---- */
 .tabs { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .tabs .tab { border: none; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: var(--text-ui, .875rem); padding: .4rem .6rem; }
-.tabs .tab.active { border-bottom-color: var(--ink); color: var(--ink); font-weight: 600; }
+.tabs .tab.active { border-bottom-color: var(--blue); color: var(--blue-dark); font-weight: 600; }
 .tabs .tab:hover:not(.active) { background: var(--control-hover); }
 .site-actions { display: flex; align-items: center; gap: 10px; }
 .status, .help p { font-family: var(--serif); }
@@ -1158,7 +1216,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 #sumsStrats > li { position: relative; }
 #sumsStrats > li:not(.variant-bar) { counter-increment: strat; }
 #sumsStrats > li:not(.variant-bar)::before {
-  content: counter(strat) "."; position: absolute; left: -1.65rem; color: var(--muted);
+  content: counter(strat) "."; font-family: var(--mono); position: absolute; left: -1.65rem; color: var(--muted);
   font-size: var(--text-ui, .875rem);
 }
 html.dark #sumsStrats > li:not(.variant-bar)::before { color: #8a8a90; }
