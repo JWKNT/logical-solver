@@ -1030,9 +1030,29 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       line-height: 1.4;
       gap: .55rem 1.25rem;
   }
-  #app-ubahn .legend > span {
-      padding-left: 2.65rem;
+  #app-ubahn .legend > div {
+      display: grid;
+      align-self: start;
+      gap: .55rem;
   }
+  #app-ubahn .legend > div > span { padding-left: 2.65rem; }
+  #app-ubahn .legend > div + div > span { padding-left: 1.6rem; }
+  #app-ubahn .legend > div + div .sw { margin-left: -1.6rem; }
+
+  .shape-key {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
+      gap: .75rem .5rem;
+      margin: 1rem 0;
+      border-block: var(--hair);
+      padding-block: .8rem;
+      font-size: var(--text-ui);
+      text-align: center;
+      overflow-wrap: anywhere;
+  }
+  .shape-key dt { font-weight: 700; }
+  .shape-key b { display: block; font: bold 1.35rem/1.3 var(--mono); }
+  .shape-key dd { margin: 0; color: var(--muted-strong); }
   #app-ubahn .legend .sw {
       float: left;
       margin-left: -2.65rem;
@@ -1202,6 +1222,18 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 .tabs .tab { border: none; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: var(--text-ui, .875rem); padding: .4rem .6rem; }
 .tabs .tab.active { border-bottom-color: var(--blue); color: var(--blue-dark); font-weight: 600; }
 .tabs .tab:hover:not(.active) { background: var(--control-hover); }
+.tabs .tab svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-right: .45rem;
+    vertical-align: -.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 64rem) { .tabs .tab svg { display: none; } }
 .site-actions { display: flex; align-items: center; gap: 10px; }
 .status, .help p { font-family: var(--serif); }
 
@@ -1532,10 +1564,10 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
 <header class="site-header site-header--identity">
   <div class="site-brand"><img class="site-mark" src="data:image/png;base64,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" width="32" height="32" alt=""><h1 class="site-title" id="siteTitle">Logical Solvers</h1></div>
   <nav class="tabs" aria-label="Puzzle type">
-    <button class="tab active" data-app="ubahn">U-Bahn</button>
-    <button class="tab" data-app="sums">Japanese Sums</button>
-    <button class="tab" data-app="a38">A38</button>
-    <button class="tab" data-app="cave">Cave</button>
+    <button class="tab active" data-app="ubahn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6h12v12H3Zm6-12V3m0 3v12m6-6h6"/><circle cx="9" cy="6" r="2" fill="var(--paper)"/><circle cx="15" cy="12" r="2" fill="var(--paper)"/></svg>U-Bahn</button>
+    <button class="tab" data-app="sums"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM8 14.5h13M14.5 8v13M3 11h2m-2 7h2M11 3v2m7-2v2"/><path d="M8 8h6.5v6.5H8zM14.5 14.5H21V21h-6.5z" fill="currentColor"/></svg>Japanese Sums</button>
+    <button class="tab" data-app="a38"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h14v16H5V4m4 13 3 3-3 3" transform="translate(0 -1)"/><circle cx="5" cy="3" r="2.5" fill="currentColor"/><path d="M17 9h4v4h-4z" fill="var(--paper)"/></svg>A38</button>
+    <button class="tab" data-app="cave"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M3 3h5v5H3zm13 0h5v5h-5zM3 16h5v5H3zm13 0h5v5h-5z" fill="currentColor"/><circle cx="12" cy="12" r="2"/><path d="M10 12H6m8 0h4M12 6v4m0 4v4"/></svg>Cave</button>
   </nav>
   <div class="site-actions">
     <span class="site-utility-pair"><a class="site-home" href="https://jehlp.net/" aria-label="Home — jehlp.net" title="Home — jehlp.net"><span aria-hidden="true">✳</span></a><button class="theme-toggle" id="themeToggle" type="button" data-theme-toggle aria-label="Use dark theme" aria-pressed="false">◐</button></span>
@@ -1572,20 +1604,35 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
       </div>
     <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues and select <b>Solve</b>, or start with a <b>Random puzzle</b>.</div>
     <div class="legend">
-    <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#0F4DA8" stroke-width="7" stroke-linecap="round"/></svg></span>segment in <b>every</b> solution</span>
-    <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#AEB6BF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></span>segment in <b>some</b> solutions</span>
-    <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#D9930D" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6"/></svg></span>undetermined (time limit)</span>
-    <span><span class="sw" style="width:14px;height:14px;background:var(--tint-used);border:1px solid var(--grid-line);border-radius:3px;"></span>cell used in every solution</span>
-    <span><span class="sw"><svg width="34" height="12"><line x1="12" y1="1.5" x2="21" y2="10.5" stroke="#ADB4BD" stroke-width="2.2" stroke-linecap="round"/><line x1="12" y1="10.5" x2="21" y2="1.5" stroke="#ADB4BD" stroke-width="2.2" stroke-linecap="round"/></svg></span>segment in <b>no</b> solution</span>
-    <span><span class="sw"><svg width="16" height="14"><circle cx="8" cy="7" r="4" fill="none" stroke="#B9C0C8" stroke-width="2"/></svg></span>cell empty in every solution</span>
-    <span><span class="sw" style="width:14px;height:14px;background:var(--shaded);border-radius:3px;"></span>shaded (click a cell to toggle)</span>
+      <div>
+        <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#0F4DA8" stroke-width="7" stroke-linecap="round"/></svg></span>segment in <b>every</b> solution</span>
+        <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#AEB6BF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></span>segment in <b>some</b> solutions</span>
+        <span><span class="sw"><svg width="34" height="12"><line x1="12" y1="1.5" x2="21" y2="10.5" stroke="#ADB4BD" stroke-width="2.2" stroke-linecap="round"/><line x1="12" y1="10.5" x2="21" y2="1.5" stroke="#ADB4BD" stroke-width="2.2" stroke-linecap="round"/></svg></span>segment in <b>no</b> solution</span>
+        <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#D9930D" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6"/></svg></span>undetermined (time limit)</span>
+      </div>
+      <div>
+        <span><span class="sw" style="width:14px;height:14px;background:var(--tint-used);border:1px solid var(--grid-line);border-radius:3px;"></span>cell used in every solution</span>
+        <span><span class="sw"><svg width="16" height="14"><circle cx="8" cy="7" r="4" fill="none" stroke="#B9C0C8" stroke-width="2"/></svg></span>cell empty in every solution</span>
+        <span><span class="sw" style="width:14px;height:14px;background:var(--shaded);border-radius:3px;"></span>shaded (click a cell to toggle)</span>
+      </div>
     </div>
       <details class="help">
         <summary>Rules and controls</summary>
-        <p><b>U-Bahn rules.</b> Draw one totally connected network through the centers of some unshaded cells. The network may branch or turn but may never dead-end: every used cell connects in 2, 3, or 4 directions. A clue outside the grid gives the exact count of a line shape in that row or column, regardless of the shape's rotation: <b style="color:var(--c-cross-ink)">┼ cross</b> (4 connections), <b style="color:var(--c-branch-ink)">├ branch</b> (3), <b style="color:var(--c-straight-ink)">─ straight</b> (2 opposite), <b style="color:var(--c-turn-ink)">└ turn</b> (2 adjacent) — or, in the outermost band, of <b style="color:var(--c-empty-ink)">· empty cells</b> the network never visits (shaded cells count as empty).</p>
-        <p><b>Entering clues.</b> Clues are arranged the traditional U-Bahn way: the five rows above the grid hold column clues and the five columns on the left hold row clues — one band per shape, in the order shown by the icons on the corner diagonal (each icon labels the band to its right and the band below it). Leave a box empty for "no clue"; enter <code>0</code> to require zero of that shape. Click any grid cell to shade it (shaded cells can’t be used by the network).</p>
-        <p><b>Solve</b> finds one valid network and tells you whether it is unique. <b>True candidates</b> proves, for every individual segment, whether it appears in <b>every</b> solution (solid blue), in <b>some but not all</b> (dashed gray), or in <b>none</b> (a small × on that border) — each segment is tested independently, so the result is exact even when there are far too many solutions to enumerate. The solid network is the guaranteed partial solution: it can legitimately contain loose ends and partial pieces, because a cell’s remaining connections may differ from solution to solution. Tinted cells are used in every solution (even when no single segment through them is fixed); × marks cells used in none. Amber dashed segments could not be proven either way before the time limit — everything else shown is proven. Raise the limit and re-run to resolve them.</p>
-          <p><b>Take step</b> makes exactly one logical deduction at a time, sudoku-solver style: it keeps pencil marks for each cell (remaining shapes among <code>L</code> turn, <code>I</code> straight, <code>T</code> branch, <code>X</code> cross, <code>·</code> empty), draws borders it can prove (line or ×), and explains each move. The full ladder of ideas it tries — from clue counting through cross pigeonholes, connectivity (sealed loops, unreachable regions, forced bridges), segment capacity, and the parity tricks of the classic solving guides — is listed under <b>Deduction rules</b> beside the board, with the idea behind the last step highlighted. When no human-style rule applies it falls back to an exhaustive test of a single border and says so. Steps reset automatically whenever you change clues or shading.</p>
+        <p>Draw one connected network through the centers of unshaded cells. You can leave cells empty. Every cell you use needs two, three or four connections. The network can turn or branch, but it cannot have a dead end.</p>
+        <p><b>Read the clues.</b> Each number counts a shape in one row or column. Rotations count too. Match the bands above and to the left of the grid to the symbols on the diagonal, starting at the outer edge.</p>
+        <dl class="shape-key">
+          <div><dt style="color:var(--c-empty-ink)"><b>·</b> Empty</dt><dd>Unused or shaded</dd></div>
+          <div><dt style="color:var(--c-cross-ink)"><b>┼</b> Cross</dt><dd>Four directions</dd></div>
+          <div><dt style="color:var(--c-branch-ink)"><b>├</b> Branch</dt><dd>Three directions</dd></div>
+          <div><dt style="color:var(--c-straight-ink)"><b>─</b> Straight</dt><dd>Opposite sides</dd></div>
+          <div><dt style="color:var(--c-turn-ink)"><b>└</b> Turn</dt><dd>Adjacent sides</dd></div>
+        </dl>
+        <p><b>Enter clues.</b> Leave a box blank if there is no clue. Enter <code>0</code> to rule out that shape. Click a cell to shade it or remove the shading.</p>
+        <p><b>Solve</b> finds a network and checks whether it is unique.</p>
+        <p><b>True candidates</b> under <b>Options</b> tests each segment independently, even when there are too many solutions to count. A solid blue line belongs to every solution. It may appear to end abruptly when different solutions continue in different directions.</p>
+        <p>Gray dashes mark possible segments. A × on a border rules out a segment. A tinted cell always has a line through it. A hollow dot marks a cell that always stays empty. For amber dashes, raise the time limit and try again.</p>
+        <p><b>Take step</b> explains one deduction and highlights the rule it used. The pencil marks show which shapes remain possible. Read <code>L</code> as a turn, <code>I</code> as a straight, <code>T</code> as a branch, <code>X</code> as a cross and <code>·</code> as empty.</p>
+        <p>When no deduction rule applies, the solver tests one border exhaustively and reports the result. Changing any clue or shaded cell resets the steps.</p>
       </details>
     </div>
     <aside class="strategies-side" id="strategiesSide">
