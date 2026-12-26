@@ -20,7 +20,7 @@
 <link rel="icon" href="https://jehlp.net/site-theme/v2/favicons/logical-solver.png" type="image/png">
 <script src="https://jehlp.net/site-theme/v2/theme.js?v=20261009-reading-folio"></script>
 <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
-<link rel="stylesheet" href="css/style.css?v=20261009-reading-folio">
+<link rel="stylesheet" href="css/style.css?v=20261225">
 </head>
 <body data-site-tone="blue">
 <a class="skip-link" href="#solver-workspace">Skip to solver</a>
@@ -55,7 +55,7 @@
 
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap">
+      <div class="board-wrap" tabindex="0" role="region" aria-label="U-Bahn grid">
         <div class="board-grid" id="boardGrid">
           <div class="corner-key" id="cornerKey" aria-label="Shape key: each icon labels the clue row to its right and the clue column below it"></div>
           <div id="colClues"></div>
@@ -63,7 +63,7 @@
           <svg id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
-    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues, then <b>Solve</b>. For an example, choose <b>Options → Random puzzle</b>.</div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues and select <b>Solve</b>, or try <b>Options → Random puzzle</b>.</div>
     <div class="legend">
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#0F4DA8" stroke-width="7" stroke-linecap="round"/></svg></span>segment in <b>every</b> solution</span>
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#AEB6BF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></span>segment in <b>some</b> solutions</span>
@@ -74,16 +74,19 @@
     <span><span class="sw" style="width:14px;height:14px;background:var(--shaded);border-radius:3px;"></span>shaded (click a cell to toggle)</span>
     </div>
       <details class="help">
-        <summary>Rules &amp; how to use this tool</summary>
+        <summary>Rules and controls</summary>
         <p><b>U-Bahn rules.</b> Draw one totally connected network through the centers of some unshaded cells. The network may branch or turn but may never dead-end: every used cell connects in 2, 3, or 4 directions. A clue outside the grid gives the exact count of a line shape in that row or column, regardless of the shape's rotation: <b style="color:var(--c-cross-ink)">┼ cross</b> (4 connections), <b style="color:var(--c-branch-ink)">├ branch</b> (3), <b style="color:var(--c-straight-ink)">─ straight</b> (2 opposite), <b style="color:var(--c-turn-ink)">└ turn</b> (2 adjacent) — or, in the outermost band, of <b style="color:var(--c-empty-ink)">· empty cells</b> the network never visits (shaded cells count as empty).</p>
         <p><b>Entering clues.</b> Clues are arranged the traditional U-Bahn way: the five rows above the grid hold column clues and the five columns on the left hold row clues — one band per shape, in the order shown by the icons on the corner diagonal (each icon labels the band to its right and the band below it). Leave a box empty for "no clue"; enter <code>0</code> to require zero of that shape. Click any grid cell to shade it (shaded cells can’t be used by the network).</p>
         <p><b>Solve</b> finds one valid network and tells you whether it is unique. <b>True candidates</b> proves, for every individual segment, whether it appears in <b>every</b> solution (solid blue), in <b>some but not all</b> (dashed gray), or in <b>none</b> (a small × on that border) — each segment is tested independently, so the result is exact even when there are far too many solutions to enumerate. The solid network is the guaranteed partial solution: it can legitimately contain loose ends and partial pieces, because a cell’s remaining connections may differ from solution to solution. Tinted cells are used in every solution (even when no single segment through them is fixed); × marks cells used in none. Amber dashed segments could not be proven either way before the time limit — everything else shown is proven. Raise the limit and re-run to resolve them.</p>
-          <p><b>Take step</b> makes exactly one logical deduction at a time, sudoku-solver style: it keeps pencil marks for each cell (remaining shapes among <code>L</code> turn, <code>I</code> straight, <code>T</code> branch, <code>X</code> cross, <code>·</code> empty), draws borders it can prove (line or ×), and explains each move. The full ladder of ideas it tries — from clue counting through cross pigeonholes, connectivity (sealed loops, unreachable regions, forced bridges), segment capacity, and the parity tricks of the classic solving guides — is listed under <b>Step deduction types</b> beside the board, with the idea behind the last step highlighted. When no human-style rule applies it falls back to an exhaustive test of a single border and says so. Steps reset automatically whenever you change clues or shading.</p>
+          <p><b>Take step</b> makes exactly one logical deduction at a time, sudoku-solver style: it keeps pencil marks for each cell (remaining shapes among <code>L</code> turn, <code>I</code> straight, <code>T</code> branch, <code>X</code> cross, <code>·</code> empty), draws borders it can prove (line or ×), and explains each move. The full ladder of ideas it tries — from clue counting through cross pigeonholes, connectivity (sealed loops, unreachable regions, forced bridges), segment capacity, and the parity tricks of the classic solving guides — is listed under <b>Deduction rules</b> beside the board, with the idea behind the last step highlighted. When no human-style rule applies it falls back to an exhaustive test of a single border and says so. Steps reset automatically whenever you change clues or shading.</p>
       </details>
     </div>
     <aside class="strategies-side" id="strategiesSide">
-      <section class="help strategies" aria-labelledby="ubahn-strategies-title">
-        <h2 class="strategies-heading" id="ubahn-strategies-title">Step deduction types</h2>
+      <section class="help strategies" aria-labelledby="ubahn-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="ubahn-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="stratList"></ol>
       </section>
     </aside>
@@ -94,8 +97,8 @@
 <section id="app-sums" hidden>
   <div class="toolbar">
     <label>Rows <input type="number" id="sumsRows" value="8" min="2" max="16"></label>
-    <label>Cols <input type="number" id="sumsCols" value="8" min="2" max="16"></label>
-    <label>Digits 1..<input type="number" id="sumsDigits" value="6" min="2" max="9"></label>
+    <label>Columns <input type="number" id="sumsCols" value="8" min="2" max="16"></label>
+    <label>Digits 1 to <input type="number" id="sumsDigits" value="6" min="2" max="9"></label>
     <label>Clue slots <input type="number" id="sumsSlots" value="3" min="1" max="8"></label>
     <button id="sumsBuild">Resize</button>
     <button id="sumsSolve" class="primary">Solve</button>
@@ -110,20 +113,23 @@
   </div>
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap"><div id="sumsGridWrap"></div></div>
+      <div class="board-wrap" tabindex="0" role="region" aria-label="Japanese Sums grid"><div id="sumsGridWrap"></div></div>
       <div id="sumsLetters" hidden></div>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="Japanese Sums solver status" data-status-source="sumsStatus"></div><div class="status" id="sumsStatus"></div>
       <details class="help">
-        <summary>Rules &amp; notation</summary>
-        <p>Digits 1..D, at most once per row and column; shaded cells hold no digit. One clue box per group, in reading order. A single <code>0</code> = the line is entirely blank; all boxes empty = unclued.</p>
+        <summary>Rules and notation</summary>
+        <p>Use each digit from 1 to D at most once per row and column. Shaded cells contain no digit. Enter one sum per group, in reading order. With positive values, a single <code>0</code> marks a blank line. With custom values that include zero or negative numbers, <code>0</code> is a sum. Leave the boxes empty if the line has no clues.</p>
         <p><code>?</code> = one unknown digit (so <code>?</code> is 1–9, <code>1?</code> is 10–19, <code>??</code> two digits); <code>#</code> = a group of any sum. Letters are crypto digits 0–9 — each letter one digit, all letters different, no leading zeros.</p>
         <p>The <i>Custom values</i> field replaces digits 1…D with a palette, e.g. <code>1,2,3,4,5,5,6,7,9,9</code>: no 8s, two 5s and two 9s per line. Negatives and double-digit values work; clue sums may then be negative, written like <code>-7</code>.</p>
         <p><i>Alien</i> = the clues are written in an unknown number base (2–31) that the solver must determine — every clue digit and cipher letter is a digit of that base, so letters can stand for values of 10 or more. A base digit needing two decimal characters is written with dots: <code>11.3</code> is the two-digit numeral with digits 11 and 3. The <b>base</b> box beside the cipher tracks the remaining candidates.</p>
       </details>
     </div>
     <aside class="strategies-side">
-      <section class="strategies" aria-labelledby="sums-strategies-title">
-        <h2 class="strategies-heading" id="sums-strategies-title">Step deduction types</h2>
+      <section class="strategies" aria-labelledby="sums-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="sums-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="sumsStrats"></ol>
       </section>
     </aside>
@@ -133,26 +139,29 @@
  <div class="toolbar">
     <div class="group"><label for="a38Rows">Rows</label><input id="a38Rows" type="number" value="6" min="3" max="12"></div>
     <div class="group"><label for="a38Cols">Columns</label><input id="a38Cols" type="number" value="6" min="3" max="12"></div>
+    <button id="a38Build">Resize</button>
     <button id="a38Solve" class="primary">Solve</button>
     <button id="a38Step">Take step</button>
-    <button id="a38Build">Resize</button>
     <span class="a38-tools" role="group" aria-label="Cell input tool"><button data-tool="cell" class="active">Route</button><button data-tool="start"><b>1</b> Start</button><button data-tool="station"><i></i> Pass</button><button data-tool="clue"># Number</button></span>
     <details class="toolbar-more"><summary>Options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="a38Time">Time limit (s)</label><input id="a38Time" type="number" min="1" max="600" value="10"></div>
       <button id="a38Cands">True candidates</button><button id="a38Prev">Previous step</button><button id="a38Auto">Full solve path</button><button id="a38Reset">Reset steps</button><button id="a38Clear" class="danger">Clear all</button>
     </div></details>
  </div>
- <div class="board-row"><div class="board-col"><div class="board-wrap"><div id="a38Canvas"><div id="a38Grid" class="a38-grid"></div><svg id="a38Svg" aria-label="Directed A38 route"></svg></div></div><div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="A38 solver status" data-status-source="a38Status"></div><div class="status" id="a38Status">Choose an input tool, then click cells. The start is a filled disc; pass cells are gray; number cells are excluded from the route and may hold multiple numbers.</div>
+ <div class="board-row"><div class="board-col"><div class="board-wrap" tabindex="0" role="region" aria-label="A38 grid"><div id="a38Canvas"><div id="a38Grid" class="a38-grid"></div><svg id="a38Svg" aria-label="Directed A38 route"></svg></div></div><div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="A38 solver status" data-status-source="a38Status"></div><div class="status" id="a38Status">Select a tool and click a cell. The route starts at the disc and crosses gray cells. It skips numbered cells, which can hold several clues.</div>
  <div class="legend"><span><b class="a38-start-demo">1</b> start</span><span><i class="a38-pass-demo"></i> gray cell</span><span><b class="a38-clue-demo">3</b> number clue</span><span><b class="a38-permit-demo"></b> pass obtained</span><span><b class="a38-arrow-demo">—</b> forced segment</span><span><b class="a38-chevron-demo">‹</b> direction</span><span>× excluded edge</span></div>
- <details class="help"><summary>Rules &amp; how to use this tool</summary><p><b>A38.</b> Draw a directed orthogonal loop through every non-number cell, beginning and ending at the filled start disc and passing through every gray pass cell. The loop cannot branch, cross, or revisit a cell.</p><p>Each number N identifies the Nth of its up to eight neighbouring route cells reached by the traveller. Identified cells grant passes; if several clues identify the same cell, it still grants only one pass. A gray cell is counted in neighbour order but can never grant a pass. The traveller starts without a pass, can carry one, and spends it on entering a gray cell.</p><p>Choose <b>Start</b>, <b>Pass</b>, or <b>Number</b> and paint the grid. Clicking a cell with its active tool again restores an ordinary Route cell. In a number cell, type digits 1–8 separated by spaces — or <b>?</b> marks for extra granting positions whose numbers are unknown — each ? is one more granting position, all distinct from each other and from the listed numbers (the solver resolves them to the lowest numbers that work). Backspace removes entries normally, and one more Backspace in an empty number cell removes the cell itself (clicking an empty number cell with the Number tool active does too).</p><p><b>Take step</b> applies exactly one immediate human deduction to persistent pencil marks. It never calls or caches the exhaustive solver. A solid segment has been proved part of the route; an arrow also proves its direction; × excludes an edge. <b>Solve</b> and <b>True candidates</b> are separate exhaustive operations.</p></details></div><aside class="strategies-side"><section class="help strategies" aria-labelledby="a38-strategies-title"><h2 class="strategies-heading" id="a38-strategies-title">Step deduction types</h2><ol id="a38Strats"></ol></section></aside></div>
+ <details class="help"><summary>Rules and controls</summary><p><b>A38.</b> Draw a directed orthogonal loop through every non-number cell, beginning and ending at the filled start disc and passing through every gray pass cell. The loop cannot branch, cross, or revisit a cell.</p><p>Each number N identifies the Nth of its up to eight neighbouring route cells reached by the traveller. Identified cells grant passes; if several clues identify the same cell, it still grants only one pass. A gray cell is counted in neighbour order but can never grant a pass. The traveller starts without a pass, can carry one, and spends it on entering a gray cell.</p><p>Choose <b>Start</b>, <b>Pass</b>, or <b>Number</b> and paint the grid. Clicking a cell with its active tool again restores an ordinary Route cell. In a number cell, type digits 1–8 separated by spaces — or <b>?</b> marks for extra granting positions whose numbers are unknown — each ? is one more granting position, all distinct from each other and from the listed numbers (the solver resolves them to the lowest numbers that work). Backspace removes entries normally, and one more Backspace in an empty number cell removes the cell itself (clicking an empty number cell with the Number tool active does too).</p><p><b>Take step</b> applies exactly one immediate human deduction to persistent pencil marks. It never calls or caches the exhaustive solver. A solid segment has been proved part of the route; an arrow also proves its direction; × excludes an edge. <b>Solve</b> and <b>True candidates</b> are separate exhaustive operations.</p></details></div><aside class="strategies-side"><section class="help strategies" aria-labelledby="a38-strategies-title" tabindex="0"><div class="strategies-bar">
+          <h2 class="strategies-heading" id="a38-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div><ol id="a38Strats"></ol></section></aside></div>
 </section>
 <section id="app-cave" hidden>
   <div class="toolbar">
     <div class="group"><label for="caveRows">Rows</label><input id="caveRows" type="number" value="6" min="2" max="16"></div>
     <div class="group"><label for="caveCols">Columns</label><input id="caveCols" type="number" value="6" min="2" max="16"></div>
+    <button id="caveBuild">Resize</button>
     <button id="caveSolve" class="primary">Solve</button>
     <button id="caveStep">Take step</button>
-    <button id="caveBuild">Resize</button>
     <details class="toolbar-more"><summary>Variants &amp; options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="caveTime">Time limit (s)</label><input id="caveTime" type="number" min="1" max="600" value="10"></div>
       <span class="variant-group cave-small-variants"><label class="chk"><input type="checkbox" id="caveNo22Black"> No 2×2 shaded</label><label class="chk"><input type="checkbox" id="caveNo22White"> No 2×2 unshaded</label></span>
@@ -162,7 +171,7 @@
   </div>
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap"><div id="caveGrid" class="cave-grid" aria-label="Cave puzzle grid"></div></div>
+      <div class="board-wrap" tabindex="0" role="region" aria-label="Cave grid"><div id="caveGrid" class="cave-grid" aria-label="Cave puzzle grid"></div></div>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="Cave solver status" data-status-source="caveStatus"></div><div class="status" id="caveStatus">Type a number in a cell to enter a Cave clue.</div>
       <div class="legend">
         <span><i class="cave-demo cave-demo-black"></i> shaded / outside</span>
@@ -170,7 +179,7 @@
         <span><i class="cave-demo cave-demo-unknown">?</i> varies between solutions</span>
       </div>
       <details class="help">
-        <summary>Rules &amp; how to use this tool</summary>
+        <summary>Rules and controls</summary>
         <p><b>Cave.</b> Shade cells so that all unshaded cells form one orthogonally connected cave. Every connected group of shaded cells must reach an edge of the grid: shaded cells are the outside of the cave, and no shaded pocket may be enclosed.</p>
         <p>A number lies in an unshaded cell and gives the total number of consecutive unshaded cells visible horizontally and vertically, including its own cell. A shaded cell stops sight in that direction. A <b>?</b> is an unshaded clue cell whose number is not given. A valid Cave has at least one shaded cell.</p>
         <p><b>Optional restrictions.</b> <i>No 2×2 shaded</i> and <i>No 2×2 unshaded</i> forbid monochrome 2×2 blocks of the selected colour.</p>
@@ -179,8 +188,11 @@
       </details>
     </div>
     <aside class="strategies-side">
-      <section class="help strategies" aria-labelledby="cave-strategies-title">
-        <h2 class="strategies-heading" id="cave-strategies-title">Step deduction types</h2>
+      <section class="help strategies" aria-labelledby="cave-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="cave-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="caveStrats"></ol>
       </section>
     </aside>
@@ -193,7 +205,7 @@
 <script src="js/app.js"></script>
 <script src="js/sums-engine.js"></script>
 <script src="js/sums-stepper.js"></script>
-<script src="js/sums-app.js?v=20260828-6"></script>
+<script src="js/sums-app.js?v=20261225"></script>
 <script src="js/vendor/logic-solver.bundle.js"></script>
 <script src="js/a38-engine.js"></script>
 <script src="js/a38-stepper.js"></script>

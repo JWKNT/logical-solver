@@ -44,8 +44,8 @@ test('the Solver keeps scrolling tabs beneath the shared utility lane without ch
   assert.match(header, /\.site-header\.site-header--identity \.tabs \{ width: 100%;[^}]*flex-wrap: nowrap;/);
   assert.match(header, /\.site-actions \{ height: 0; \}/);
   assert.doesNotMatch(header, /main\s*\{|\.toolbar/);
-  assert.match(css, /@media \(max-width: 650px\) \{\s*main \{ padding-inline: 14px; \}/);
-  assert.ok(read('index.html').includes('css/style.css?v=20261009-reading-folio'));
+  assert.match(css, /@media \(max-width: 650px\) \{\s*main \{ width: 100%; padding-inline: 14px; \}/);
+  assert.ok(read('index.html').includes('css/style.css?v=20261225'));
   assert.ok(read('dist/ubahn-solver.html').includes(header));
 });
 

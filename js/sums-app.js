@@ -211,7 +211,7 @@ function buildGrid(keepClues) {
   renderCells();
   renderLetters();
   buildStrategyPanel();
-  status('Enter each line\u2019s group sums in the boxes, in reading order (one box per group; <code>?</code> = unknown sum; a single <code>0</code> = the line is entirely blank; all boxes empty = unclued line). Then <b>Solve</b>, <b>True candidates</b>, or <b>Take step</b>.');
+  status('Enter the sums in order, one per box. Use <code>?</code> for one unknown digit or <code>#</code> for any sum. With positive values, a single <code>0</code> marks a blank line. Leave all boxes empty for a line without clues.');
 }
 
 function renderCells(hl) {

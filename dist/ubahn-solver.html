@@ -568,7 +568,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       font-family: var(--ui, Georgia, serif);
       font-size: 16px;
       line-height: 1.55;
-      padding-bottom: 80px;
+      padding-bottom: 2rem;
   }
 
   /* ---- header: a quiet titled rule ---- */
@@ -578,9 +578,9 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   main {
-      max-width: 1200px;
+      width: var(--site-frame-width);
       margin: 0 auto;
-      padding: 14px 22px;
+      padding: .75rem 0;
   }
 
   /* ---- toolbar ---- */
@@ -590,7 +590,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px 16px;
+      gap: .65rem .85rem;
       align-items: center;
       font-size: var(--text-ui, .875rem);
   }
@@ -654,13 +654,12 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   input[type=number] {
-      width: 54px;
+      width: max(54px, 3.5rem);
       min-height: var(--control-size, 2.25rem);
-      padding: 3px 5px;
       font-size: var(--text-ui, .875rem);
       border: 1px solid var(--control-border);
       padding: 3px 6px;
-      font-family: inherit;
+      font-family: var(--mono);
       background: var(--control-bg);
       color: var(--solver-ink);
   }
@@ -681,13 +680,11 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       background: var(--control-hover);
   }
 
-  button.primary {
+  button.primary, button.primary:hover:not(:disabled) {
+      background: var(--solver-ink);
+      color: var(--paper);
       border-color: var(--solver-ink);
       font-weight: 600;
-  }
-
-  button.primary:hover:not(:disabled) {
-      background: var(--surface-strong, var(--control-hover));
   }
 
   button.danger {
@@ -711,7 +708,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       display: grid;
       /* Give the deduction list enough room for two readable columns. */
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 28px;
+      gap: 2rem;
       align-items: start;
   }
 
@@ -721,6 +718,12 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 
   .board-col .board-wrap {
       overflow-x: auto;
+  }
+
+  /* Auto margins center smaller boards but keep the first clue reachable
+     when a larger puzzle needs horizontal scrolling. */
+  .board-wrap > :is(.board-grid, #sumsGridWrap, #a38Canvas, .cave-grid) {
+      margin-inline: auto;
   }
 
   @media (max-width: 1080px) {
@@ -864,12 +867,12 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   .status {
       background: var(--surface);
       color: var(--solver-ink);
-      border: var(--hair);
-      border-left: 3px solid #888;
+      border-left: 2px solid var(--blue);
+      overflow-wrap: anywhere;
       padding: 10px 14px;
       font-size: 1rem;
       line-height: 1.6;
-      font-family: "Menlo", "Consolas", monospace;
+      font-family: var(--serif);
       min-height: 45px;
   }
 
@@ -905,9 +908,23 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       font-size: var(--text-ui, .875rem);
       color: var(--muted-strong);
       display: flex;
-      gap: 18px;
+      gap: .45rem 1rem;
       flex-wrap: wrap;
       align-items: center;
+  }
+
+  #app-ubahn .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+      line-height: 1.4;
+  }
+  #app-ubahn .legend > span {
+      padding-left: 2.65rem;
+  }
+  #app-ubahn .legend .sw {
+      float: left;
+      margin-left: -2.65rem;
+      margin-top: .2rem;
   }
 
   .legend .sw {
@@ -920,8 +937,8 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   details.help {
       margin-top: 16px;
       background: var(--paper);
-      border: var(--hair);
-      padding: 10px 16px;
+      border-top: var(--hair);
+      padding: .75rem 0;
       font-size: 1rem;
       line-height: 1.55;
   }
@@ -944,28 +961,50 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
   }
 
   .strategies-side .strategies {
-      margin-top: 0;
-      padding: 14px 16px 16px;
-      border-top: 1px solid var(--line-strong);
-      border-bottom: 1px solid var(--line);
-      max-height: calc(100vh - 90px);
+      max-height: max(28rem, calc(100dvh - 12rem));
       overflow-y: auto;
-      position: sticky;
-      top: 10px;
+      scrollbar-gutter: stable;
+      padding-inline: .25rem;
+      overflow-wrap: anywhere;
+  }
+
+  .strategies-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .5rem;
+      flex-wrap: wrap;
+      padding-bottom: .6rem;
+      border-bottom: 1px solid var(--line-strong);
+  }
+
+  .strategies-bar label {
+      font-size: var(--text-ui);
+      cursor: pointer;
+  }
+
+  @media screen {
+      .strategies-bar:has(input:not(:checked)) + ol .sdesc,
+      .strategies-bar:has(input:not(:checked)) + ol li > br {
+          display: none;
+      }
+  }
+
+  @supports not selector(:has(input)) {
+      .strategies-bar label { display: none; }
   }
 
   .strategies-heading {
       margin: 0;
       color: var(--solver-ink);
-      font: 600 1.125rem/1.35 var(--serif);
-      letter-spacing: .01em;
+      font: 700 1.35rem/1.3 var(--display);
   }
 
   .strategies ol {
       margin: 10px 0 2px;
-      padding-left: 20px;
+      padding-left: 1.75rem;
       columns: 2 12rem;
-      column-gap: 28px;
+      column-gap: 3.25rem;
   }
 
   .strategies li {
@@ -976,16 +1015,18 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
       padding: 2px 4px;
   }
 
+  .strategies li::marker { color: var(--muted); }
+
   .strategies li b {
-      font-size: inherit;
+      font: 700 1rem/1.3 var(--display);
   }
 
   .strategies li .cnt {
       color: var(--sign-blue);
       font-weight: 700;
       margin-left: 5px;
-      font-family: "Menlo", monospace;
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: var(--text-meta);
   }
 
   .strategies li .sdesc {
@@ -1014,7 +1055,7 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 .status, .help p { font-family: var(--serif); }
 
 /* ---- japanese sums ---- */
-#sumsGridWrap { width: max-content; margin-inline: auto; }
+#sumsGridWrap { width: max-content; }
 .sums-grid { width: max-content; max-width: none; border-collapse: collapse; table-layout: fixed;
 }
 .sums-grid td { padding: 0; }
@@ -1092,11 +1133,11 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 .sums-slots input.fit8 { font-size: 6px; letter-spacing: -0.5px; padding: 3px 0; }
 
 /* variant sections in the strategies panel */
-#sumsStrats { counter-reset: strat; list-style: none; padding-left: 30px; }
+#sumsStrats { counter-reset: strat; list-style: none; padding-left: 1.75rem; }
 #sumsStrats > li { position: relative; }
 #sumsStrats > li:not(.variant-bar) { counter-increment: strat; }
 #sumsStrats > li:not(.variant-bar)::before {
-  content: counter(strat) "."; position: absolute; left: -26px; color: #999;
+  content: counter(strat) "."; position: absolute; left: -1.65rem; color: var(--muted);
   font-size: var(--text-ui, .875rem);
 }
 html.dark #sumsStrats > li:not(.variant-bar)::before { color: #8a8a90; }
@@ -1106,8 +1147,8 @@ html.dark #sumsStrats > li:not(.variant-bar)::before { color: #8a8a90; }
   border-top: 1px solid var(--grid-line); font-variant: normal;
   letter-spacing: 0; font-weight: 700; font-size: var(--text-ui, .875rem);
 }
-.strategies li.variant-bar .voff { font-variant: normal; letter-spacing: 0; font-weight: 400; color: #999; font-size: 12px; }
-.strategies li.vdim { opacity: 0.45; }
+.strategies li.variant-bar .voff { font-variant: normal; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: var(--text-meta); }
+.strategies li.vdim, .strategies li.vdim .sdesc { color: var(--muted); }
 label.chk { display: inline-flex; align-items: center; gap: 5px; }
 .variant-group { display: inline-flex; gap: 10px; flex-wrap: wrap; padding: 2px 8px; border-left: 1px solid var(--grid-line); }
 .variant-group .chk { font-size: var(--text-ui, .875rem); }
@@ -1133,9 +1174,9 @@ html.dark .tab { color: var(--muted); }
 html.dark .tab.active { color: var(--blue-dark); border-color: var(--blue); }
 html.dark .sums-cands { color: #96939c; }
 html.dark .sums-blank { color: #7a7a80; }
-html.dark .strategies li.variant-bar .voff { color: #7a7a80; }
+
 html.dark #sumsStatus, html.dark #status { background: var(--surface); border-color: var(--line-strong); }
-html.dark .legend, html.dark .sdesc { color: var(--muted-strong); }
+
 html.dark a:not(.site-home) { color: var(--blue); }
 /* the formerly-glaring light elements, dimmed to sit in the theme */
 html.dark .sums-slots input { background: #37373c; border-color: #4c4c52; color: #cfccc4; }
@@ -1157,8 +1198,7 @@ html.dark .crypto-box-solved { color: var(--bad); }
 html.dark input[type="number"], html.dark input[type="text"] { background: var(--surface); border-color: var(--line-strong); }
 html.dark button { background: var(--surface); border-color: var(--line-strong); }
 html.dark button:hover:not(:disabled) { background: var(--surface-blue); }
-html.dark button.primary { border-color: #b8b4ac; }
-html.dark button.primary:hover:not(:disabled) { background: #3a3a40; }
+html.dark button.primary, html.dark button.primary:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 html.dark button.danger { color: #d89090; border-color: #7a4848; }
 html.dark input.clue { background: #313136; color: #cfccc4; border-color: #4c4c52; }
 html.dark input.clue.s0 { background: #3c3134; }
@@ -1169,11 +1209,11 @@ html.dark input.clue.s4 { background: #36363a; }
 html.dark .status { background: var(--surface); border-left-color: var(--line-strong); color: var(--ink); }
 html.dark details.help { background: var(--paper); border-color: var(--line); }
 html.dark details.help code { background: #37373c; }
-html.dark .strategies li .sdesc { color: var(--muted-strong); }
+
 html.dark .strategies li.active { background: #4a4433; outline-color: #8a7c4a; }
 html.dark #cancelBtn { background: #313136; }
 html.dark .tabs .tab:hover:not(.active) { background: #2f2f34; }
-html.dark .legend, html.dark .legend * { color: var(--muted-strong); }
+
 html.dark label { color: var(--muted-strong); }
 html.dark .toolbar label { color: var(--muted-strong); }
 html.dark .toolbar .sep { border-color: #45454b; }
@@ -1210,7 +1250,7 @@ label.chk { cursor: pointer; user-select: none; }
 #app-sums .legend code { background: #f2f2f2; padding: 1px 5px; font-size: 0.92em; }
 html.dark #app-sums .legend { background: #2b2b2f; border-color: #45454b; color: #cfccc4; }
 html.dark #app-sums .legend code { background: #37373c; }
-#a38Canvas{position:relative}#a38Svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}.a38-grid{display:grid;width:max-content;border:2px solid var(--grid-line);position:absolute;inset:0}.a38-cell{box-sizing:border-box;width:52px;height:52px;border:1px solid var(--grid-line);display:flex;align-items:center;justify-content:center;background:var(--panel);font-size:21px;font-weight:700;cursor:pointer;position:relative}.a38-cell:hover{background:var(--tint-used)}.a38-cell.station{background:#aeb4bd;color:#222}.a38-cell.start:before{content:'';position:absolute;width:23px;height:23px;background:#111;border-radius:50%;z-index:3}.a38-cell.clue{background:#f5efe1}.a38-clue-entry{display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;width:42px;min-height:36px;padding:2px;box-sizing:border-box;text-align:center;line-height:1.05;word-spacing:3px;font:700 15px/1.1 Georgia,serif;color:var(--ink);outline:none;cursor:text;position:relative;z-index:4;white-space:pre-wrap}.a38-clue-entry:empty:before{content:'·';color:#aaa}.a38-clue-entry:focus{box-shadow:inset 0 -2px var(--sign-blue)}.a38-cell.forced{background:color-mix(in srgb,#0f4da8 13%,var(--panel))}.a38-route-edge,.a38-forced-edge,.a38-line-edge{stroke:#0f4da8;stroke-width:7;stroke-linecap:round;fill:none}.a38-forced-edge{stroke:#2474d0;stroke-width:6}.a38-line-edge{stroke:#0f4da8;stroke-width:6}.a38-off-edge{stroke:#9aa1aa;stroke-width:2.2;stroke-linecap:round}#a38Arrow path{fill:#0f4da8}.a38-tools{display:inline-flex;border:1px solid var(--line-strong);border-radius:0;overflow:hidden}.a38-tools button{border:0;border-radius:0;border-right:1px solid var(--line-strong)}.a38-tools button:last-child{border-right:0}.a38-tools button.active{background:var(--sign-blue);color:#fff}.a38-tools i,.a38-pass-demo{display:inline-block;width:14px;height:14px;background:#aeb4bd;border:1px solid #7e858e;vertical-align:-2px}.a38-start-demo{display:inline-block;width:13px;height:13px;background:#111;border-radius:50%;font-size:0}.a38-clue-demo{display:inline-flex;width:22px;height:22px;background:#f5efe1;border:1px solid #b9aa8a;align-items:center;justify-content:center;color:#222}.a38-arrow-demo{font-size:25px;color:#0f4da8}html.dark .a38-cell.clue{background:#4a4335}
+#a38Canvas{position:relative}#a38Svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}.a38-grid{display:grid;width:max-content;border:2px solid var(--grid-line);position:absolute;inset:0}.a38-cell{box-sizing:border-box;width:52px;height:52px;border:1px solid var(--grid-line);display:flex;align-items:center;justify-content:center;background:var(--panel);font-size:21px;font-weight:700;cursor:pointer;position:relative}.a38-cell:hover{background:var(--tint-used)}.a38-cell.station{background:#aeb4bd;color:#222}.a38-cell.start:before{content:'';position:absolute;width:23px;height:23px;background:#111;border-radius:50%;z-index:3}.a38-cell.clue{background:#f5efe1}.a38-clue-entry{display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;width:42px;min-height:36px;padding:2px;box-sizing:border-box;text-align:center;line-height:1.05;word-spacing:3px;font:700 15px/1.1 Georgia,serif;color:var(--ink);outline:none;cursor:text;position:relative;z-index:4;white-space:pre-wrap}.a38-clue-entry:empty:before{content:'·';color:#aaa}.a38-clue-entry:focus{box-shadow:inset 0 -2px var(--sign-blue)}.a38-cell.forced{background:color-mix(in srgb,#0f4da8 13%,var(--panel))}.a38-route-edge,.a38-forced-edge,.a38-line-edge{stroke:#0f4da8;stroke-width:7;stroke-linecap:round;fill:none}.a38-forced-edge{stroke:#2474d0;stroke-width:6}.a38-line-edge{stroke:#0f4da8;stroke-width:6}.a38-off-edge{stroke:#9aa1aa;stroke-width:2.2;stroke-linecap:round}#a38Arrow path{fill:#0f4da8}.a38-tools{display:inline-flex;border:1px solid var(--line-strong);border-radius:0;overflow:hidden}.a38-tools button{border:0;border-radius:0;border-right:1px solid var(--line-strong)}.a38-tools button:last-child{border-right:0}.a38-tools button.active,.a38-tools button.active:hover:not(:disabled){background:var(--sign-blue);color:var(--paper)}.a38-tools i,.a38-pass-demo{display:inline-block;width:14px;height:14px;background:#aeb4bd;border:1px solid #7e858e;vertical-align:-2px}.a38-start-demo{display:inline-block;width:13px;height:13px;background:#111;border-radius:50%;font-size:0}.a38-clue-demo{display:inline-flex;width:22px;height:22px;background:#f5efe1;border:1px solid #b9aa8a;align-items:center;justify-content:center;color:#222}.a38-arrow-demo{font-size:25px;color:var(--sign-blue)}html.dark .a38-cell.clue{background:#4a4335}
 .a38-permit-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;min-width:23px;height:23px;padding:0 4px;box-sizing:border-box;border:2px solid #111;border-radius:12px;background:var(--panel);display:flex;align-items:center;justify-content:center;color:#111;font:700 11px/1 Menlo,monospace;white-space:nowrap}.a38-no-permit-mark{position:absolute;right:4px;top:2px;z-index:5;color:#89919a;font:700 14px/1 sans-serif}
 .a38-ordinal-cands{position:absolute;left:3px;bottom:2px;z-index:4;color:#9aa1aa;font:600 8.5px/1.1 Menlo,monospace;letter-spacing:.4px;max-width:46px;overflow:hidden;white-space:nowrap}
 html.dark .a38-ordinal-cands{color:#77777d}.a38-permit-demo{display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #111;border-radius:50%;background:var(--panel);vertical-align:-4px}.a38-chevron{stroke:#111;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}.a38-chevron-demo{display:inline-block;color:#111;font:700 24px/1 sans-serif;vertical-align:-3px}.a38-tools{align-items:stretch;vertical-align:middle}.a38-tools button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;white-space:nowrap}.a38-tools i{flex:0 0 auto;vertical-align:0}.a38-route-edge,.a38-forced-edge,.a38-line-edge{stroke:#0f4da8}html.dark .a38-permit-mark,html.dark .a38-permit-demo{border-color:#eee}html.dark .a38-permit-mark{color:#eee}
@@ -1268,10 +1308,10 @@ html.dark .cave-cell.clue.black{background:#555b62}
 .cave-twilight-toggle:has(input:checked){border-color:var(--sign-blue);background:color-mix(in srgb,var(--sign-blue) 14%,var(--board))}
 html.dark .cave-twilight-toggle{background:color-mix(in srgb,#6a86b8 10%,var(--board))}
 html.dark .cave-twilight-toggle input:checked{background:#6a86b8;border-color:#6a86b8}
-#caveStrats{counter-reset:strat;list-style:none;padding-left:30px}
+#caveStrats{counter-reset:strat;list-style:none;padding-left:1.75rem}
 #caveStrats>li{position:relative}
 #caveStrats>li:not(.variant-bar){counter-increment:strat}
-#caveStrats>li:not(.variant-bar)::before{content:counter(strat) '.';position:absolute;left:-26px;color:#999;font-size:var(--text-ui,.875rem)}
+#caveStrats>li:not(.variant-bar)::before{content:counter(strat) '.';position:absolute;left:-1.65rem;color:var(--muted);font-size:var(--text-ui,.875rem)}
 html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
 
 /* Keep the title/actions grid through the shared mobile masthead breakpoint. */
@@ -1283,9 +1323,10 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
 }
 
 @media (max-width: 650px) {
-  main { padding-inline: 14px; }
+  main { width: 100%; padding-inline: 14px; }
   .strategies ol { column-count: 1; }
   .toolbar { gap: 9px 10px; }
+  .a38-tools { flex-wrap: wrap; }
   .toolbar-more { flex: 1 0 100%; margin-left: 0; }
   .toolbar-more > summary { width: fit-content; }
   .toolbar-more-panel { position: static; width: 100%; margin-top: 7px; box-shadow: none; }
@@ -1327,7 +1368,8 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     border-color: #777;
   }
 
-  .theme-toggle {
+  .strategies-side .strategies { max-height: none; overflow: visible; }
+  .strategies-bar label, .theme-toggle {
     display: none !important;
   }
 }
@@ -1366,7 +1408,7 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
 
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap">
+      <div class="board-wrap" tabindex="0" role="region" aria-label="U-Bahn grid">
         <div class="board-grid" id="boardGrid">
           <div class="corner-key" id="cornerKey" aria-label="Shape key: each icon labels the clue row to its right and the clue column below it"></div>
           <div id="colClues"></div>
@@ -1374,7 +1416,7 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
           <svg id="boardSvg" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
-    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues, then <b>Solve</b>. For an example, choose <b>Options → Random puzzle</b>.</div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="U-Bahn solver status" data-status-source="status"></div><div class="status" id="status">Enter clues and select <b>Solve</b>, or try <b>Options → Random puzzle</b>.</div>
     <div class="legend">
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#0F4DA8" stroke-width="7" stroke-linecap="round"/></svg></span>segment in <b>every</b> solution</span>
     <span><span class="sw"><svg width="34" height="10"><line x1="4" y1="5" x2="30" y2="5" stroke="#AEB6BF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/></svg></span>segment in <b>some</b> solutions</span>
@@ -1385,16 +1427,19 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
     <span><span class="sw" style="width:14px;height:14px;background:var(--shaded);border-radius:3px;"></span>shaded (click a cell to toggle)</span>
     </div>
       <details class="help">
-        <summary>Rules &amp; how to use this tool</summary>
+        <summary>Rules and controls</summary>
         <p><b>U-Bahn rules.</b> Draw one totally connected network through the centers of some unshaded cells. The network may branch or turn but may never dead-end: every used cell connects in 2, 3, or 4 directions. A clue outside the grid gives the exact count of a line shape in that row or column, regardless of the shape's rotation: <b style="color:var(--c-cross-ink)">┼ cross</b> (4 connections), <b style="color:var(--c-branch-ink)">├ branch</b> (3), <b style="color:var(--c-straight-ink)">─ straight</b> (2 opposite), <b style="color:var(--c-turn-ink)">└ turn</b> (2 adjacent) — or, in the outermost band, of <b style="color:var(--c-empty-ink)">· empty cells</b> the network never visits (shaded cells count as empty).</p>
         <p><b>Entering clues.</b> Clues are arranged the traditional U-Bahn way: the five rows above the grid hold column clues and the five columns on the left hold row clues — one band per shape, in the order shown by the icons on the corner diagonal (each icon labels the band to its right and the band below it). Leave a box empty for "no clue"; enter <code>0</code> to require zero of that shape. Click any grid cell to shade it (shaded cells can’t be used by the network).</p>
         <p><b>Solve</b> finds one valid network and tells you whether it is unique. <b>True candidates</b> proves, for every individual segment, whether it appears in <b>every</b> solution (solid blue), in <b>some but not all</b> (dashed gray), or in <b>none</b> (a small × on that border) — each segment is tested independently, so the result is exact even when there are far too many solutions to enumerate. The solid network is the guaranteed partial solution: it can legitimately contain loose ends and partial pieces, because a cell’s remaining connections may differ from solution to solution. Tinted cells are used in every solution (even when no single segment through them is fixed); × marks cells used in none. Amber dashed segments could not be proven either way before the time limit — everything else shown is proven. Raise the limit and re-run to resolve them.</p>
-          <p><b>Take step</b> makes exactly one logical deduction at a time, sudoku-solver style: it keeps pencil marks for each cell (remaining shapes among <code>L</code> turn, <code>I</code> straight, <code>T</code> branch, <code>X</code> cross, <code>·</code> empty), draws borders it can prove (line or ×), and explains each move. The full ladder of ideas it tries — from clue counting through cross pigeonholes, connectivity (sealed loops, unreachable regions, forced bridges), segment capacity, and the parity tricks of the classic solving guides — is listed under <b>Step deduction types</b> beside the board, with the idea behind the last step highlighted. When no human-style rule applies it falls back to an exhaustive test of a single border and says so. Steps reset automatically whenever you change clues or shading.</p>
+          <p><b>Take step</b> makes exactly one logical deduction at a time, sudoku-solver style: it keeps pencil marks for each cell (remaining shapes among <code>L</code> turn, <code>I</code> straight, <code>T</code> branch, <code>X</code> cross, <code>·</code> empty), draws borders it can prove (line or ×), and explains each move. The full ladder of ideas it tries — from clue counting through cross pigeonholes, connectivity (sealed loops, unreachable regions, forced bridges), segment capacity, and the parity tricks of the classic solving guides — is listed under <b>Deduction rules</b> beside the board, with the idea behind the last step highlighted. When no human-style rule applies it falls back to an exhaustive test of a single border and says so. Steps reset automatically whenever you change clues or shading.</p>
       </details>
     </div>
     <aside class="strategies-side" id="strategiesSide">
-      <section class="help strategies" aria-labelledby="ubahn-strategies-title">
-        <h2 class="strategies-heading" id="ubahn-strategies-title">Step deduction types</h2>
+      <section class="help strategies" aria-labelledby="ubahn-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="ubahn-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="stratList"></ol>
       </section>
     </aside>
@@ -1405,8 +1450,8 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
 <section id="app-sums" hidden>
   <div class="toolbar">
     <label>Rows <input type="number" id="sumsRows" value="8" min="2" max="16"></label>
-    <label>Cols <input type="number" id="sumsCols" value="8" min="2" max="16"></label>
-    <label>Digits 1..<input type="number" id="sumsDigits" value="6" min="2" max="9"></label>
+    <label>Columns <input type="number" id="sumsCols" value="8" min="2" max="16"></label>
+    <label>Digits 1 to <input type="number" id="sumsDigits" value="6" min="2" max="9"></label>
     <label>Clue slots <input type="number" id="sumsSlots" value="3" min="1" max="8"></label>
     <button id="sumsBuild">Resize</button>
     <button id="sumsSolve" class="primary">Solve</button>
@@ -1421,20 +1466,23 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
   </div>
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap"><div id="sumsGridWrap"></div></div>
+      <div class="board-wrap" tabindex="0" role="region" aria-label="Japanese Sums grid"><div id="sumsGridWrap"></div></div>
       <div id="sumsLetters" hidden></div>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="Japanese Sums solver status" data-status-source="sumsStatus"></div><div class="status" id="sumsStatus"></div>
       <details class="help">
-        <summary>Rules &amp; notation</summary>
-        <p>Digits 1..D, at most once per row and column; shaded cells hold no digit. One clue box per group, in reading order. A single <code>0</code> = the line is entirely blank; all boxes empty = unclued.</p>
+        <summary>Rules and notation</summary>
+        <p>Use each digit from 1 to D at most once per row and column. Shaded cells contain no digit. Enter one sum per group, in reading order. With positive values, a single <code>0</code> marks a blank line. With custom values that include zero or negative numbers, <code>0</code> is a sum. Leave the boxes empty if the line has no clues.</p>
         <p><code>?</code> = one unknown digit (so <code>?</code> is 1–9, <code>1?</code> is 10–19, <code>??</code> two digits); <code>#</code> = a group of any sum. Letters are crypto digits 0–9 — each letter one digit, all letters different, no leading zeros.</p>
         <p>The <i>Custom values</i> field replaces digits 1…D with a palette, e.g. <code>1,2,3,4,5,5,6,7,9,9</code>: no 8s, two 5s and two 9s per line. Negatives and double-digit values work; clue sums may then be negative, written like <code>-7</code>.</p>
         <p><i>Alien</i> = the clues are written in an unknown number base (2–31) that the solver must determine — every clue digit and cipher letter is a digit of that base, so letters can stand for values of 10 or more. A base digit needing two decimal characters is written with dots: <code>11.3</code> is the two-digit numeral with digits 11 and 3. The <b>base</b> box beside the cipher tracks the remaining candidates.</p>
       </details>
     </div>
     <aside class="strategies-side">
-      <section class="strategies" aria-labelledby="sums-strategies-title">
-        <h2 class="strategies-heading" id="sums-strategies-title">Step deduction types</h2>
+      <section class="strategies" aria-labelledby="sums-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="sums-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="sumsStrats"></ol>
       </section>
     </aside>
@@ -1444,26 +1492,29 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
  <div class="toolbar">
     <div class="group"><label for="a38Rows">Rows</label><input id="a38Rows" type="number" value="6" min="3" max="12"></div>
     <div class="group"><label for="a38Cols">Columns</label><input id="a38Cols" type="number" value="6" min="3" max="12"></div>
+    <button id="a38Build">Resize</button>
     <button id="a38Solve" class="primary">Solve</button>
     <button id="a38Step">Take step</button>
-    <button id="a38Build">Resize</button>
     <span class="a38-tools" role="group" aria-label="Cell input tool"><button data-tool="cell" class="active">Route</button><button data-tool="start"><b>1</b> Start</button><button data-tool="station"><i></i> Pass</button><button data-tool="clue"># Number</button></span>
     <details class="toolbar-more"><summary>Options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="a38Time">Time limit (s)</label><input id="a38Time" type="number" min="1" max="600" value="10"></div>
       <button id="a38Cands">True candidates</button><button id="a38Prev">Previous step</button><button id="a38Auto">Full solve path</button><button id="a38Reset">Reset steps</button><button id="a38Clear" class="danger">Clear all</button>
     </div></details>
  </div>
- <div class="board-row"><div class="board-col"><div class="board-wrap"><div id="a38Canvas"><div id="a38Grid" class="a38-grid"></div><svg id="a38Svg" aria-label="Directed A38 route"></svg></div></div><div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="A38 solver status" data-status-source="a38Status"></div><div class="status" id="a38Status">Choose an input tool, then click cells. The start is a filled disc; pass cells are gray; number cells are excluded from the route and may hold multiple numbers.</div>
+ <div class="board-row"><div class="board-col"><div class="board-wrap" tabindex="0" role="region" aria-label="A38 grid"><div id="a38Canvas"><div id="a38Grid" class="a38-grid"></div><svg id="a38Svg" aria-label="Directed A38 route"></svg></div></div><div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="A38 solver status" data-status-source="a38Status"></div><div class="status" id="a38Status">Select a tool and click a cell. The route starts at the disc and crosses gray cells. It skips numbered cells, which can hold several clues.</div>
  <div class="legend"><span><b class="a38-start-demo">1</b> start</span><span><i class="a38-pass-demo"></i> gray cell</span><span><b class="a38-clue-demo">3</b> number clue</span><span><b class="a38-permit-demo"></b> pass obtained</span><span><b class="a38-arrow-demo">—</b> forced segment</span><span><b class="a38-chevron-demo">‹</b> direction</span><span>× excluded edge</span></div>
- <details class="help"><summary>Rules &amp; how to use this tool</summary><p><b>A38.</b> Draw a directed orthogonal loop through every non-number cell, beginning and ending at the filled start disc and passing through every gray pass cell. The loop cannot branch, cross, or revisit a cell.</p><p>Each number N identifies the Nth of its up to eight neighbouring route cells reached by the traveller. Identified cells grant passes; if several clues identify the same cell, it still grants only one pass. A gray cell is counted in neighbour order but can never grant a pass. The traveller starts without a pass, can carry one, and spends it on entering a gray cell.</p><p>Choose <b>Start</b>, <b>Pass</b>, or <b>Number</b> and paint the grid. Clicking a cell with its active tool again restores an ordinary Route cell. In a number cell, type digits 1–8 separated by spaces — or <b>?</b> marks for extra granting positions whose numbers are unknown — each ? is one more granting position, all distinct from each other and from the listed numbers (the solver resolves them to the lowest numbers that work). Backspace removes entries normally, and one more Backspace in an empty number cell removes the cell itself (clicking an empty number cell with the Number tool active does too).</p><p><b>Take step</b> applies exactly one immediate human deduction to persistent pencil marks. It never calls or caches the exhaustive solver. A solid segment has been proved part of the route; an arrow also proves its direction; × excludes an edge. <b>Solve</b> and <b>True candidates</b> are separate exhaustive operations.</p></details></div><aside class="strategies-side"><section class="help strategies" aria-labelledby="a38-strategies-title"><h2 class="strategies-heading" id="a38-strategies-title">Step deduction types</h2><ol id="a38Strats"></ol></section></aside></div>
+ <details class="help"><summary>Rules and controls</summary><p><b>A38.</b> Draw a directed orthogonal loop through every non-number cell, beginning and ending at the filled start disc and passing through every gray pass cell. The loop cannot branch, cross, or revisit a cell.</p><p>Each number N identifies the Nth of its up to eight neighbouring route cells reached by the traveller. Identified cells grant passes; if several clues identify the same cell, it still grants only one pass. A gray cell is counted in neighbour order but can never grant a pass. The traveller starts without a pass, can carry one, and spends it on entering a gray cell.</p><p>Choose <b>Start</b>, <b>Pass</b>, or <b>Number</b> and paint the grid. Clicking a cell with its active tool again restores an ordinary Route cell. In a number cell, type digits 1–8 separated by spaces — or <b>?</b> marks for extra granting positions whose numbers are unknown — each ? is one more granting position, all distinct from each other and from the listed numbers (the solver resolves them to the lowest numbers that work). Backspace removes entries normally, and one more Backspace in an empty number cell removes the cell itself (clicking an empty number cell with the Number tool active does too).</p><p><b>Take step</b> applies exactly one immediate human deduction to persistent pencil marks. It never calls or caches the exhaustive solver. A solid segment has been proved part of the route; an arrow also proves its direction; × excludes an edge. <b>Solve</b> and <b>True candidates</b> are separate exhaustive operations.</p></details></div><aside class="strategies-side"><section class="help strategies" aria-labelledby="a38-strategies-title" tabindex="0"><div class="strategies-bar">
+          <h2 class="strategies-heading" id="a38-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div><ol id="a38Strats"></ol></section></aside></div>
 </section>
 <section id="app-cave" hidden>
   <div class="toolbar">
     <div class="group"><label for="caveRows">Rows</label><input id="caveRows" type="number" value="6" min="2" max="16"></div>
     <div class="group"><label for="caveCols">Columns</label><input id="caveCols" type="number" value="6" min="2" max="16"></div>
+    <button id="caveBuild">Resize</button>
     <button id="caveSolve" class="primary">Solve</button>
     <button id="caveStep">Take step</button>
-    <button id="caveBuild">Resize</button>
     <details class="toolbar-more"><summary>Variants &amp; options</summary><div class="toolbar-more-panel">
       <div class="group"><label for="caveTime">Time limit (s)</label><input id="caveTime" type="number" min="1" max="600" value="10"></div>
       <span class="variant-group cave-small-variants"><label class="chk"><input type="checkbox" id="caveNo22Black"> No 2×2 shaded</label><label class="chk"><input type="checkbox" id="caveNo22White"> No 2×2 unshaded</label></span>
@@ -1473,7 +1524,7 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
   </div>
   <div class="board-row">
     <div class="board-col">
-      <div class="board-wrap"><div id="caveGrid" class="cave-grid" aria-label="Cave puzzle grid"></div></div>
+      <div class="board-wrap" tabindex="0" role="region" aria-label="Cave grid"><div id="caveGrid" class="cave-grid" aria-label="Cave puzzle grid"></div></div>
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="Cave solver status" data-status-source="caveStatus"></div><div class="status" id="caveStatus">Type a number in a cell to enter a Cave clue.</div>
       <div class="legend">
         <span><i class="cave-demo cave-demo-black"></i> shaded / outside</span>
@@ -1481,7 +1532,7 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
         <span><i class="cave-demo cave-demo-unknown">?</i> varies between solutions</span>
       </div>
       <details class="help">
-        <summary>Rules &amp; how to use this tool</summary>
+        <summary>Rules and controls</summary>
         <p><b>Cave.</b> Shade cells so that all unshaded cells form one orthogonally connected cave. Every connected group of shaded cells must reach an edge of the grid: shaded cells are the outside of the cave, and no shaded pocket may be enclosed.</p>
         <p>A number lies in an unshaded cell and gives the total number of consecutive unshaded cells visible horizontally and vertically, including its own cell. A shaded cell stops sight in that direction. A <b>?</b> is an unshaded clue cell whose number is not given. A valid Cave has at least one shaded cell.</p>
         <p><b>Optional restrictions.</b> <i>No 2×2 shaded</i> and <i>No 2×2 unshaded</i> forbid monochrome 2×2 blocks of the selected colour.</p>
@@ -1490,8 +1541,11 @@ html.dark #caveStrats>li:not(.variant-bar)::before{color:#8a8a90}
       </details>
     </div>
     <aside class="strategies-side">
-      <section class="help strategies" aria-labelledby="cave-strategies-title">
-        <h2 class="strategies-heading" id="cave-strategies-title">Step deduction types</h2>
+      <section class="help strategies" aria-labelledby="cave-strategies-title" tabindex="0">
+        <div class="strategies-bar">
+          <h2 class="strategies-heading" id="cave-strategies-title">Deduction rules</h2>
+          <label class="chk"><input type="checkbox" checked> Show explanations</label>
+        </div>
         <ol id="caveStrats"></ol>
       </section>
     </aside>
@@ -9778,7 +9832,7 @@ function buildGrid(keepClues) {
   renderCells();
   renderLetters();
   buildStrategyPanel();
-  status('Enter each line\u2019s group sums in the boxes, in reading order (one box per group; <code>?</code> = unknown sum; a single <code>0</code> = the line is entirely blank; all boxes empty = unclued line). Then <b>Solve</b>, <b>True candidates</b>, or <b>Take step</b>.');
+  status('Enter the sums in order, one per box. Use <code>?</code> for one unknown digit or <code>#</code> for any sum. With positive values, a single <code>0</code> marks a blank line. Leave all boxes empty for a line without clues.');
 }
 
 function renderCells(hl) {

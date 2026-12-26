@@ -23,3 +23,12 @@ test('offline export contains the same local layout and no remote runtime assets
   assert.ok(offline.includes(read('css/style.css')));
   assert.doesNotMatch(offline, /<script\b[^>]*\bsrc=|<link\b[^>]*\brel="stylesheet"|<img\b[^>]*\bsrc="https?:|url\(["']?(?:https?:|icons\/)/i);
 });
+
+test('each solver keeps a named grid and an independent explanation switch', () => {
+  for (const file of ['index.html', 'dist/ubahn-solver.html']) {
+    const html = read(file);
+    assert.equal((html.match(/class="board-wrap" tabindex="0" role="region" aria-label="[^"]+ grid"/g) || []).length, 4);
+    assert.equal((html.match(/class="strategies-bar"/g) || []).length, 4);
+    assert.equal((html.match(/<input type="checkbox" checked> Show explanations/g) || []).length, 4);
+  }
+});
