@@ -2286,14 +2286,30 @@ function ruleCountingLines(st, clues) {
     return null;
 }
 
-// rule: shape trial. The last copies of a clued shape fit in only a few cells.
-// Try each spot on a scratch copy and follow quick consequences with the same
-// human rules; a spot that leads to contradiction is eliminated.
+// Trial branches never start further trials. Follow each one to a contradiction
+// or a fixed point. Counting narrated steps instead can cut off the same proof
+// in just one orientation, since a forced-border move can settle several edges.
+function followTrial(ghost, clues) {
+    ghost.noTrial = true;
+    const chain = [];
+    // Each move removes a cell option, sets a border or fills a missing clue.
+    // Keep a finite guard against a buggy rule returning repeated no-ops.
+    const { R, C } = ghost;
+    const maxChanges = R * C * (CFGS.length + 2) + 5 * (R + C);
+    while (chain.length <= maxChanges) {
+        const mv = takeHumanStep(ghost, clues);
+        if (!mv) return { chain, contra: null };
+        chain.push(mv);
+        if (mv.contradiction) return { chain, contra: mv };
+    }
+    throw new Error('Trial exceeded the number of possible deductions');
+}
+
 // rule: border trial. Suppose one undecided border carried a line (or stayed
 // empty), follow the quick consequences with the fast rules; a contradiction
 // forces the opposite value, with the chain shown. Tried only near proven
 // network material, where consequences cascade.
-function ruleBorderTrial(st, clues) {
+function ruleBorderTrial(st, clues, trialTimeLimit) {
     if (st.noTrial) return null;
     const { R, C } = st, N = R * C;
     const hot = new Uint8Array(N);
@@ -2312,7 +2328,8 @@ function ruleBorderTrial(st, clues) {
         if (c < C - 1 && hot[i + 1]) s2++;
         return s2;
     };
-    const deadline = Date.now() + 2500;
+    // Only the interactive caller needs a time budget before its worker fallback.
+    const deadline = trialTimeLimit == null ? Infinity : Date.now() + trialTimeLimit;
     const cands = [];
     for (let i = 0; i < N; i++) {
         const r = (i / C) | 0, c = i - r * C;
@@ -2334,18 +2351,9 @@ function ruleBorderTrial(st, clues) {
         if (Date.now() > deadline) break;
         for (const asEmpty of [true, false]) {
             const ghost = cloneStepState(st);
-            ghost.noTrial = true;
             ghost.fastLadder = true;
             try { filterCfg(ghost, i, m => asEmpty ? m === 0 : m !== 0); } catch (err) { continue; }
-            const chain = [];
-            let contra = null;
-            for (let k = 0; k < 30 && !contra; k++) {
-                let mv = null;
-                try { mv = takeHumanStep(ghost, clues); } catch (err) { break; }
-                if (!mv) break;
-                chain.push(mv);
-                if (mv.contradiction) contra = mv;
-            }
+            const { chain, contra } = followTrial(ghost, clues);
             if (contra) {
                 return {
                     rule: 'Cell trial', cells: [i],
@@ -2377,18 +2385,9 @@ function ruleBorderTrial(st, clues) {
         for (let s = 0; s < 4; s++) {
             if (!((cls >> s) & 1)) continue;
             const ghost = cloneStepState(st);
-            ghost.noTrial = true;
             ghost.fastLadder = true;
             try { filterCfg(ghost, i, m => classOf(m) === s); } catch (err) { continue; }
-            const chain = [];
-            let contra = null;
-            for (let k = 0; k < 30 && !contra; k++) {
-                let mv = null;
-                try { mv = takeHumanStep(ghost, clues); } catch (err) { break; }
-                if (!mv) break;
-                chain.push(mv);
-                if (mv.contradiction) contra = mv;
-            }
+            const { chain, contra } = followTrial(ghost, clues);
             if (contra) {
                 return {
                     rule: 'Shape hypothesis', cells: [i],
@@ -2405,18 +2404,9 @@ function ruleBorderTrial(st, clues) {
         if (Date.now() > deadline) break;
         for (const val of [0, 1]) {
             const ghost = cloneStepState(st);
-            ghost.noTrial = true;
             ghost.fastLadder = true;
             setEdge(ghost, kind, i, val);
-            const chain = [];
-            let contra = null;
-            for (let k = 0; k < 30 && !contra; k++) {
-                let mv = null;
-                try { mv = takeHumanStep(ghost, clues); } catch (err) { break; }
-                if (!mv) break;
-                chain.push(mv);
-                if (mv.contradiction) contra = mv;
-            }
+            const { chain, contra } = followTrial(ghost, clues);
             if (contra) {
                 const j = kind ? i + C : i + 1;
                 const assume = val ? 'carried a line' : 'stayed empty';
@@ -2435,6 +2425,8 @@ function ruleBorderTrial(st, clues) {
     return null;
 }
 
+// Try each remaining spot for a clued shape. Eliminate refuted spots before
+// intersecting the conclusions of all the surviving possibilities.
 function ruleShapeTrial(st, clues) {
     if (st.noTrial) return null;
     for (const line of eachLine(st, clues)) {
@@ -2449,40 +2441,29 @@ function ruleShapeTrial(st, clues) {
             if (cand.length <= needed || cand.length > 4) continue;
             const ghosts = [];
             let refut = null;
-            const INTERSECT_DEPTH = 6;   // shallow snapshot: keep each intersection move one local thought
             for (const c of cand) {
                 const ghost = cloneStepState(st);
-                ghost.noTrial = true;
                 filterCfg(ghost, c, m => classOf(m) === s);
-                const chain = [];
-                let contra = null, snap = null;
-                for (let k = 0; k < 60 && !contra; k++) {
-                    if (k === INTERSECT_DEPTH) snap = cloneStepState(ghost);
-                    const mv = takeHumanStep(ghost, clues);
-                    if (!mv) break;
-                    chain.push(mv);
-                    if (mv.contradiction) contra = mv;
-                }
-                if (!snap) snap = ghost;
-                ghosts.push({ c, ghost: snap, contra, chain });
-                if (contra && !refut) refut = ghosts[ghosts.length - 1];
+                const { chain, contra } = followTrial(ghost, clues);
+                if (contra) { refut = { c, chain, contra }; break; }
+                ghosts.push(ghost);
             }
-            if (ghosts.length >= 2) {
+            if (!refut && ghosts.length >= 2) {
                 // no candidate refutes -- but one of them IS the shape, so anything every
                 // case agrees on is forced (free intersection logic before any chains)
                 const cellTargets = [], edgeTargets = [];
                 const N2 = st.R * st.C;
                 for (let i2 = 0; i2 < N2; i2++) {
                     let allow = 0;
-                    for (const g of ghosts) allow |= g.ghost.cellCfg[i2];
+                    for (const g of ghosts) allow |= g.cellCfg[i2];
                     if (allow !== 0 && (st.cellCfg[i2] & ~allow) !== 0) cellTargets.push({ i: i2, allow });
                 }
                 const scanEdges = (arr, kind2) => {
                     for (let i2 = 0; i2 < arr.length; i2++) {
                         if (arr[i2] !== -1) continue;
-                        const v0 = kind2 ? ghosts[0].ghost.edgeD[i2] : ghosts[0].ghost.edgeR[i2];
+                        const v0 = kind2 ? ghosts[0].edgeD[i2] : ghosts[0].edgeR[i2];
                         if (v0 === -1) continue;
-                        if (ghosts.every(g => (kind2 ? g.ghost.edgeD[i2] : g.ghost.edgeR[i2]) === v0)) edgeTargets.push([kind2, i2, v0]);
+                        if (ghosts.every(g => (kind2 ? g.edgeD[i2] : g.edgeR[i2]) === v0)) edgeTargets.push([kind2, i2, v0]);
                     }
                 };
                 scanEdges(st.edgeR, 0);
@@ -2931,7 +2912,7 @@ function effectiveClues(st, clues) {
     return st.derived;
 }
 
-function takeHumanStep(st, clues) {
+function takeHumanStep(st, clues, trialTimeLimit) {
     st.__capCache = new Map();
     st.__enumBudget = 600000;
     if (st.__maskCache && st.__maskCache.size > 4000) st.__maskCache.clear();
@@ -2940,7 +2921,7 @@ function takeHumanStep(st, clues) {
     const bad = ruleContradiction(st, eff);
     if (bad) return bad;
     for (const rule of RULES) {
-        const move = rule.length === 1 ? rule(st) : rule(st, eff);
+        const move = rule.length === 1 ? rule(st) : rule(st, eff, trialTimeLimit);
         if (move) { if (move.apply) move.apply(); st.stepNo++; return move; }
     }
     return null;

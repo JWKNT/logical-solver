@@ -416,6 +416,7 @@ function refreshStratCounts() { STRATEGIES.forEach((st2, ix) => { const n = stra
 function updateUbPrev() { $('prevBtn').disabled = !ubHist.length; }
 function stopUbAuto() { ubAuto = false; ubPrevCount = -1; $('autoBtn').textContent = 'Full solve path'; }
 function stepInvalidate() { stepSt = null; stepDead = false; stepCount = 0; ubHist = []; stopUbAuto(); updateUbPrev(); resetStrategyMarks(); }
+const BORDER_TRIAL_MS = 2500;  // switch to worker search if the trial scan runs long
 const CHAIN_SHOW = 20;      // steps of a refutation chain shown before truncating
 function narrateAssumption(kind, index, provenVal) {
     // Replay the refuted assumption through the human rules on a scratch copy.
@@ -424,7 +425,7 @@ function narrateAssumption(kind, index, provenVal) {
     const moves = [];
     for (let i = 0; i < 400; i++) {
         let mv = null;
-        try { mv = takeHumanStep(ghost, stepClues); } catch (e) { return moves.length ? { moves, broke: true } : null; }
+        try { mv = takeHumanStep(ghost, stepClues, BORDER_TRIAL_MS); } catch (e) { return moves.length ? { moves, broke: true } : null; }
         if (!mv) return null;                      // human ladder can't finish this refutation
         moves.push(mv);
         if (mv.contradiction) return { moves, broke: false };
@@ -574,7 +575,7 @@ $('stepBtn').addEventListener('click', () => {
     ubHist.push({ st: structuredClone(stepSt), count: stepCount, dead: stepDead, counts: { ...stratCounts } });
     if (ubHist.length > 500) ubHist.shift();
     updateUbPrev();
-    const move = takeHumanStep(stepSt, stepClues);
+    const move = takeHumanStep(stepSt, stepClues, BORDER_TRIAL_MS);
     if (move) {
         stepCount++;
         drawStepState(move);

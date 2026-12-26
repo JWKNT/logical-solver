@@ -3,7 +3,8 @@
 // original and on its transpose / column-mirror / row-mirror, map the results
 // back, and require the identical set of determined borders (same values,
 // same unknowns) and the same contradiction verdict.
-const { runSolve } = require('./engine-node.js');
+const assert = require('node:assert/strict');
+const { runSolve, runCandidates } = require('./engine-node.js');
 const ST = require('../js/stepper.js');
 
 const blank = n => new Array(n).fill(-1);
@@ -97,13 +98,16 @@ const seedIndex = {
   mirrorR: (R, C, s) => s.kind === 0 ? { kind: 0, idx: (R - 1 - s.r) * C + s.c } : { kind: 1, idx: (R - 2 - s.r) * C + s.c }
 };
 
-const sizes = [[5, 5], [4, 6], [6, 4], [6, 6], [3, 7]];
-for (let trial = 0; trial < 24; trial++) {
-  const [R, C] = sizes[trial % sizes.length];
-  const nSeeds = trial < 12 ? 0 : 3 + ((rng() * 5) | 0);
-  const { clues, seeds } = randomPuzzle(R, C, rng, nSeeds);
+function checkSymmetry(trial, R, C, { clues, seeds }) {
+  const before = fails;
   const baseSeeds = seeds.map(s => ({ kind: s.kind, idx: s.r * C + s.c, val: s.val }));
   const base = fixpoint(R, C, clues, baseSeeds);
+  // Each input came from a real solution. Matching exceptions, overruns or
+  // contradictions in both orientations must not count as a successful test.
+  if (base.verdict !== 'fix') {
+    console.log('FAIL on trial ' + trial + ': ' + base.verdict);
+    fails++;
+  }
   for (const name of Object.keys(T)) {
     const tr = T[name];
     const [R2, C2] = tr.dims(R, C);
@@ -132,6 +136,46 @@ for (let trial = 0; trial < 24; trial++) {
       fails++;
     }
   }
+  if (fails !== before) console.log('  REPRO:', JSON.stringify({ R, C, clues, seeds }));
+  return base.st;
+}
+
+// Regression: refuting an empty r4c4–r4c5 took 33 moves, but only 19 after
+// transposition. A 30-move cutoff left this border undecided in two views.
+{
+  const R = 6, C = 6;
+  const clues = {
+    row: [[-1, 0,-1,-1,-1], [-1,-1, 2, 2,-1], [ 0,-1,-1, 3,-1],
+          [-1,-1, 1,-1, 0], [ 1, 1,-1,-1,-1], [-1,-1,-1,-1, 0]],
+    col: [[ 0,-1, 2,-1, 0], [ 0,-1, 1,-1,-1], [-1,-1,-1, 4, 0],
+          [-1, 1, 2, 3, 0], [ 1, 4, 0,-1, 0], [ 0, 1,-1, 2,-1]]
+  };
+  const seeds = [{ kind: 1, r: 1, c: 5, val: 1 }];
+  const st = checkSymmetry('long-chain', R, C, { clues, seeds });
+  // Comparing views alone would accept four equally incomplete results.
+  const seedR = blank(R * C), seedD = blank(R * C);
+  for (const s of seeds) (s.kind ? seedD : seedR)[s.r * C + s.c] = s.val;
+  const exact = runCandidates({
+    R, C, seedR, seedD, blocked: new Uint8Array(R * C),
+    rowClue: clues.row.flatMap(v => v.slice(0, 4)), colClue: clues.col.flatMap(v => v.slice(0, 4)),
+    rowEmpty: clues.row.map(v => v[4]), colEmpty: clues.col.map(v => v[4])
+  }, null);
+  assert(exact.countExact && !exact.unresolved);
+  assert.equal(exact.solCount, 25);
+  assert.equal(st.edgeR[3 * C + 3], 1, 'all 25 solutions connect r4c4 to r4c5');
+  // Map exact statuses (never, sometimes, always) to off, unknown, on.
+  const edgeValue = [0, -1, 1];
+  for (let i = 0; i < R * C; i++) {
+    if (i % C < C - 1) assert.equal(st.edgeR[i], edgeValue[exact.stR[i]], 'edgeR at ' + i);
+    if (i < (R - 1) * C) assert.equal(st.edgeD[i], edgeValue[exact.stD[i]], 'edgeD at ' + i);
+  }
+}
+
+const sizes = [[5, 5], [4, 6], [6, 4], [6, 6], [3, 7]];
+for (let trial = 0; trial < 24; trial++) {
+  const [R, C] = sizes[trial % sizes.length];
+  const nSeeds = trial < 12 ? 0 : 3 + ((rng() * 5) | 0);
+  checkSymmetry(trial, R, C, randomPuzzle(R, C, rng, nSeeds));
 }
 console.log(checked + ' symmetry comparisons run');
 console.log(fails === 0 ? 'ALL SYMMETRY TESTS PASSED' : fails + ' SYMMETRY FAILURES');
