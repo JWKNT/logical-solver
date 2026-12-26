@@ -452,6 +452,16 @@ th { color: var(--muted-strong); font: 600 var(--text-ui)/1.4 var(--ui, var(--se
 @media (max-width: 38rem) {
   :root { --site-frame-gutter: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --site-frame-top: max(.75rem, env(safe-area-inset-top, 0px)); }
 }
+/* At high text zoom, reserve the first line for the symbol and the two
+   header actions. Limit containment to standard mobile identity headers. */
+@media screen and (max-width: 42rem) {
+  .site-header--identity:has(> .site-brand > .site-mark + .site-title:last-child) { container: identity / inline-size; }
+  @container identity (width < 17rem) {
+    .site-header.site-header--identity > .site-brand { flex-wrap: wrap; padding-inline-end: 0; gap: .25rem; }
+    .site-header .site-mark { align-self: center; margin-block: .375rem; }
+    .site-header .site-title { flex: 0 0 100%; }
+  }
+}
 @media (max-width: 42rem) {
   :root { --gutter: .85rem; --section-space: 2.1rem; }
   /* Match the identity selectors so their desktop row/wrap rules cannot win.
