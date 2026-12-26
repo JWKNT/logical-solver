@@ -20,7 +20,7 @@
 <link rel="icon" href="https://jehlp.net/site-theme/v2/favicons/logical-solver.png" type="image/png">
 <script src="https://jehlp.net/site-theme/v2/theme.js?v=20261009-reading-folio"></script>
 <link rel="stylesheet" href="https://jehlp.net/site-theme/v2/base.css?v=20261009-reading-folio">
-<link rel="stylesheet" href="css/style.css?v=20261226-key">
+<link rel="stylesheet" href="css/style.css?v=20261226-examples">
 </head>
 <body data-site-tone="blue">
 <a class="skip-link" href="#solver-workspace">Skip to solver</a>
@@ -142,8 +142,29 @@
       <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" aria-label="Japanese Sums solver status" data-status-source="sumsStatus"></div><div class="status" id="sumsStatus"></div>
       <details class="help">
         <summary>Rules and notation</summary>
-        <p>Use each digit from 1 to D at most once per row and column. Shaded cells contain no digit. Enter one sum per group, in reading order. With positive values, a single <code>0</code> marks a blank line. With custom values that include zero or negative numbers, <code>0</code> is a sum. Leave the boxes empty if the line has no clues.</p>
-        <p><code>?</code> = one unknown digit (so <code>?</code> is 1–9, <code>1?</code> is 10–19, <code>??</code> two digits); <code>#</code> = a group of any sum. Letters are crypto digits 0–9 — each letter one digit, all letters different, no leading zeros.</p>
+        <p>Use each digit from 1 to D at most once in a row or column. Shaded cells contain no digits. They separate groups of digits.</p>
+        <figure class="clue-example sum-example">
+          <svg viewBox="0 0 260 70" role="img" aria-label="A row with 1 and 4, a shaded cell, 3, a shaded cell, then 2, 6 and 5. The sums are 5, 3 and 13.">
+            <path fill="var(--example-wall)" d="M66 2h32v32H66zM130 2h32v32h-32z"/>
+            <path fill="none" stroke="var(--grid-line)" d="M2 2h256v32H2zM34 2v32m32-32v32m32-32v32m32-32v32m32-32v32m32-32v32m32-32v32"/>
+            <g fill="var(--ink)" font-size="16">
+              <text x="18" y="24">1</text><text x="50" y="24">4</text>
+              <text x="114" y="24">3</text>
+              <text x="178" y="24">2</text><text x="210" y="24">6</text><text x="242" y="24">5</text>
+            </g>
+            <path fill="none" stroke="var(--blue)" stroke-width="1.5" d="M3 39v5h62v-5m34 0v5h30v-5m34 0v5h94v-5"/>
+            <g fill="var(--blue-dark)" font-size="15">
+              <text x="34" y="63">5</text><text x="114" y="63">3</text><text x="210" y="63">13</text>
+            </g>
+          </svg>
+          <figcaption>Enter the sums in order, one per box. The first two digits add up to 5. The middle group contains only 3. The last three digits add up to 13.</figcaption>
+        </figure>
+        <p>Leave all boxes empty for a line without clues. With positive values, a single <code>0</code> marks a blank line. If custom values include zero or negative numbers, <code>0</code> is a sum.</p>
+        <dl class="notation-key">
+          <div><dt><code>?</code></dt><dd>One unknown digit. On its own, it can be 1 to 9. Use <code>1?</code> for 10 to 19 and <code>??</code> for any two-digit sum.</dd></div>
+          <div><dt><code>#</code></dt><dd>A group with any sum.</dd></div>
+          <div><dt>Letters</dt><dd>Each letter stands for a different digit from 0 to 9. A number cannot start with zero.</dd></div>
+        </dl>
         <p>The <i>Custom values</i> field replaces digits 1…D with a palette, e.g. <code>1,2,3,4,5,5,6,7,9,9</code>: no 8s, two 5s and two 9s per line. Negatives and double-digit values work; clue sums may then be negative, written like <code>-7</code>.</p>
         <p><i>Alien</i> = the clues are written in an unknown number base (2–31) that the solver must determine — every clue digit and cipher letter is a digit of that base, so letters can stand for values of 10 or more. A base digit needing two decimal characters is written with dots: <code>11.3</code> is the two-digit numeral with digits 11 and 3. The <b>base</b> box beside the cipher tracks the remaining candidates.</p>
       </details>
@@ -212,8 +233,22 @@
       </div>
       <details class="help">
         <summary>Rules and controls</summary>
-        <p><b>Cave.</b> Shade cells so that all unshaded cells form one orthogonally connected cave. Every connected group of shaded cells must reach an edge of the grid: shaded cells are the outside of the cave, and no shaded pocket may be enclosed.</p>
-        <p>A number lies in an unshaded cell and gives the total number of consecutive unshaded cells visible horizontally and vertically, including its own cell. A shaded cell stops sight in that direction. A <b>?</b> is an unshaded clue cell whose number is not given. A valid Cave has at least one shaded cell.</p>
+        <p>Connect all unshaded cells through shared sides to form one cave. Shade at least one cell. Each group of shaded cells must reach an edge of the grid.</p>
+        <figure class="clue-example cave-example">
+          <svg viewBox="0 0 154 154" role="img" aria-label="A five by five cave with a 6 in the center. Its sight lines reach two cells left and one each up, right and down.">
+            <path fill="var(--example-wall)" d="M62 2h30v30H62zM122 62h30v30h-30zM62 122h30v30H62z"/>
+            <path fill="var(--tint-used)" d="M2 62h60V32h30v30h30v30H92v30H62V92H2z"/>
+            <path fill="none" stroke="var(--grid-line)" d="M2 2h150v150H2zM32 2v150m30-150v150m30-150v150m30-150v150M2 32h150M2 62h150M2 92h150M2 122h150"/>
+            <path fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" d="M17 77h48m24 0h18M77 47v18m0 24v18"/>
+            <g fill="var(--blue-dark)">
+              <circle cx="17" cy="77" r="3"/><circle cx="47" cy="77" r="3"/><circle cx="107" cy="77" r="3"/>
+              <circle cx="77" cy="47" r="3"/><circle cx="77" cy="107" r="3"/>
+              <text x="77" y="83" font-size="18">6</text>
+            </g>
+          </svg>
+          <figcaption><b>Count the clue cell once.</b> Look straight up, down, left and right. Stop at a shaded cell or the edge. The center sees the five dots and counts itself, giving 6.</figcaption>
+        </figure>
+        <p>In a standard Cave, a clue cell stays unshaded. A <b>?</b> marks one whose number you do not know.</p>
         <p><b>Optional restrictions.</b> <i>No 2×2 shaded</i> and <i>No 2×2 unshaded</i> forbid monochrome 2×2 blocks of the selected colour.</p>
         <p><b>Twilight.</b> Number cells may be shaded or unshaded. An unshaded number is the usual Cave sight clue. A shaded number instead gives the exact size of the orthogonally connected shaded region containing it. In Twilight, values from 1 through the number of grid cells are accepted; a value outside the ordinary sight range necessarily takes the shaded interpretation. A <b>?</b> may take either colour and supplies no count.</p>
         <p>Click a cell and type a clue, or <b>?</b>. Backspace clears it. <b>Solve</b> shows one solution and checks uniqueness. <b>True candidates</b> marks cells that are shaded or unshaded in every solution. <b>Take step</b> makes one named deduction, while <b>Previous step</b> and <b>Full solve path</b> navigate the same persistent logical path used by the other tabs.</p>

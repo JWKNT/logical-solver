@@ -566,6 +566,7 @@
 
   /* ---- help / strategies ---- */
   details.help {
+      container-type: inline-size;
       margin-top: 16px;
       background: var(--paper);
       border-top: var(--hair);
@@ -585,6 +586,46 @@
       background: #f2f2f2;
       padding: 1px 5px;
       font-size: 0.92em;
+  }
+
+  .clue-example {
+      --example-wall: var(--shaded);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      align-items: center;
+      gap: .9rem 1.25rem;
+      margin: 1rem 0;
+      border-block: var(--hair);
+      padding: 1rem 0;
+  }
+  html.dark .clue-example { --example-wall: #858991; }
+  .clue-example svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      text-anchor: middle;
+      font-family: var(--mono);
+      font-weight: 600;
+  }
+  .sum-example svg { width: 21rem; }
+  .cave-example svg { width: 9.5rem; }
+  .clue-example figcaption { font: 1rem/1.5 var(--serif); text-wrap: pretty; }
+  @container (min-width: 26rem) {
+      .cave-example { grid-template-columns: 9.5rem minmax(0, 1fr); }
+  }
+  .notation-key { margin-block: 1rem; }
+  .notation-key div {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      padding-block: .45rem;
+      border-top: var(--hair);
+  }
+  .notation-key dt { font-weight: 700; }
+  .notation-key dd { margin: 0; }
+  @container (max-width: 20rem) {
+      .notation-key div { grid-template-columns: 1fr; gap: .35rem; }
+      details.help code { overflow-wrap: anywhere; }
   }
 
   .strategies-side {

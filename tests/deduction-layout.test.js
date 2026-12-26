@@ -24,6 +24,19 @@ test('offline export contains the same local layout and no remote runtime assets
   assert.doesNotMatch(offline, /<script\b[^>]*\bsrc=|<link\b[^>]*\brel="stylesheet"|<img\b[^>]*\bsrc="https?:|url\(["']?(?:https?:|icons\/)/i);
 });
 
+test('both editions show the same accessible clue examples without touching the puzzle grids', () => {
+  const examples = html => html.match(/<figure class="clue-example [^"]+">[\s\S]*?<\/figure>/g);
+  const sample = examples(read('index.html'));
+  assert.equal(sample.length, 2);
+  assert.deepEqual(examples(read('dist/ubahn-solver.html')), sample);
+  for (const figure of sample) {
+    assert.match(figure, /role="img" aria-label="[^"]+"/);
+    assert.match(figure, /<figcaption>/);
+    assert.doesNotMatch(figure, /<script|<input|<button|\sid=/);
+  }
+  assert.equal((sample[1].match(/<circle /g) || []).length + 1, 6);
+});
+
 test('each solver keeps a named grid and an independent explanation switch', () => {
   for (const file of ['index.html', 'dist/ubahn-solver.html']) {
     const html = read(file);
